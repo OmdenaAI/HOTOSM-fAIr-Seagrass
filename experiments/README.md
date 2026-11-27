@@ -1,0 +1,108 @@
+# Seagrass architecture comparison
+
+Which architecture gives the best seagrass IoU on the new spatial split, so fine-tuning starts from the right model.
+
+**Decision: UPerNet + ConvNeXt-Tiny (ImageNet weights) goes to fine-tuning.** It has the best test IoU and F1, ties
+U-Net on validation, uses openly licensed weights and already exports to ONNX for fAIr.
+
+## What is in this folder
+
+| Path | Contents |
+|---|---|
+| `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
+| `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
+| `unet_run/history.json`, `dinov3_run/history.json` | Loss, validation IoU and F1 per epoch, and the best epoch |
+| `unet_run/comparison.json`, `dinov3_run/comparison.json` | Precision, recall, F1 and IoU for every threshold from 0.1 to 0.9, on validation and test |
+
+The trained weights (`.pt`, `.onnx`, about 130–150 MB each) are not in git; they are in the team Google Drive
+(`fairr/unet_run`, `fairr/dinov3_run`).
+
+## Data: zoom 24
+
+All training, validation and test chips are **zoom-24 tiles**: 256 x 256 px RGB GeoTIFFs at about **0.92 cm per
+pixel**. Every chip in every split is named `OAM-<x>-<y>-24.tif`:
+
+| Split | Chips | Zoom of every chip |
+|---|---|---|
+| train | 8,868 | 24 |
+| validation | 1,452 | 24 |
+| test | 1,636 | 24 |
+
+How this shows in the code and the logs:
+
+- Zoom 24 is the model's training resolution in `ss_hot`: `MODEL_GSD_M = 0.0092` in `src/ss_hot/params.py` ("256 px
+  zoom-24 tiles"). `chip_scale()` in `src/ss_hot/tiles.py` reads the zoom from the chip name; a zoom-24 chip gets
+  scale 1.0, so it is used as it is, as one 256 px window, with no resampling (`src/ss_hot/preprocess.py`).
+- The training log in `notebooks/train_dinov3_colab.ipynb` prints `model_gsd_m=0.0092` and `train_chips=8868
+  val_chips=1452`.
+- At a latitude of about 8.5° S (Timor-Leste), one zoom-24 pixel is 40,075,017 m x cos(8.5°) / 2^24 / 256
+  = 0.0092 m.
+
+**Dataset:** `fair_v2` with project 55909 removed (its validation part was under-mapped). Three projects remain: 55908,
+55910 and 55911. **Split:** per-project square blocks of 16 x 16 tiles (about 38 m), whole blocks held out for
+validation (10%) and test (10%), with a 2-tile buffer ring dropped between splits so no train chip touches a
+validation or test chip.
+
+| Project | Train tiles | Val tiles | Test tiles | Seagrass share (train) |
+|---|---|---|---|---|
+| 55908 | 3,112 | 436 | 508 | 47% |
+| 55910 | 2,880 | 436 | 616 | 63% |
+| 55911 | 2,876 | 580 | 512 | 72% |
+
+## The three models
+
+All three use a **ConvNeXt-Tiny** encoder, so each comparison changes one thing:
+
+| Model | Decoder | Encoder weights | What it tests | Parameters |
+|---|---|---|---|---|
+| UPerNet ImageNet (current model) | UPerNet | `convnext_tiny.fb_in22k_ft_in1k` | baseline | — |
+| U-Net | U-Net (smp-style decoder) | `convnext_tiny.fb_in22k_ft_in1k` | the decoder | 31.9 M |
+| UPerNet DINOv3 | UPerNet | `convnext_tiny.dinov3_lvd1689m` | the pretraining | 37.0 M |
+
+Same for all runs: the `ss_hot` training loop, augmentation, BCE + Dice loss, ImageNet normalisation, whole network
+trained (`freeze_encoder=False`), lr 1e-4, weight decay 0.05, 400 warmup steps, layer decay 0.9, up to 40 epochs,
+early stop after 8 epochs without a better validation IoU. Code: `src/ss_hot` on this branch.
+
+## Results
+
+The threshold is chosen on validation (best F1), then applied to test. Pixel-level scores, all chips together.
+
+| Model | Threshold | Val F1 | Val IoU | Test Precision | Test Recall | Test F1 | Test IoU |
+|---|---|---|---|---|---|---|---|
+| **UPerNet ImageNet** | 0.4 | 0.833 | **0.714** | 0.769 | 0.938 | **0.845** | **0.732** |
+| U-Net | 0.3 | 0.833 | **0.714** | 0.745 | 0.959 | 0.838 | 0.722 |
+| UPerNet DINOv3 | 0.4 | 0.821 | 0.696 | 0.759 | 0.932 | 0.837 | 0.719 |
+
+Training (Colab, Tesla T4):
+
+| Model | Best epoch | Epochs run | Batch | Precision | Time |
+|---|---|---|---|---|---|
+| U-Net | 7 | 15 | see note | mixed | not recorded |
+| UPerNet DINOv3 | 7 | 15 | 16 | full (fp16 failed on the T4) | 1 h 44 min (6 min 50 s per epoch, 5.0 GB GPU memory) |
+
+Note: the saved U-Net notebook holds the output of an earlier attempt that crashed (batch 8); the numbers above come
+from the run that finished. The UPerNet ImageNet scores come from the existing `seagrass_upernet.pt` checkpoint,
+scored with the same evaluation.
+
+## Findings
+
+- **U-Net vs UPerNet:** tied on validation (IoU 0.714 for both). UPerNet is 1.0 point better on test IoU. With a
+  single seed this is within run-to-run variation, so it is a tie or a slight UPerNet edge.
+- **DINOv3 vs ImageNet pretraining:** DINOv3 did not help: 1.8 points lower validation IoU and 1.3 points lower test
+  IoU. Its weights are also under Meta's DINOv3 licence, which would need HOT's review before deployment on fAIr.
+- **False positives:** all models have high recall (0.93–0.96) and lower precision (0.75–0.77): they mark seagrass
+  where there is none more often than they miss it. This matches the risk that training tiles are mostly positive.
+- **ONNX export works** for the new models (DINOv3: largest ONNX vs torch difference 2.4e-07).
+
+## Practical fixes made during the runs
+
+- **Colab T4 crash** ("unable to find an engine"): a notebook cell tries one training step and falls back from mixed
+  precision to full precision (and, if needed, to cuDNN off).
+- **Colab disconnects:** the DINOv3 notebook copies the weights to Google Drive after every epoch
+  (`best_epoch.pt`, `last_epoch.pt`).
+
+## Not done yet
+
+- Per-project IoU / F1 table (the notebooks score all chips together).
+- Leave-one-project-out fold for the chosen model.
+- U-Net training time.
