@@ -10,6 +10,7 @@ variation for a single seed). Zoom 23 scores the same as or slightly better than
 
 | Path | Contents |
 |---|---|
+| `fair_v2_z23/` | The zoom-23 dataset itself: `train/`, `validation/`, `test/` (each `chips/OAM-x-y-23.tif` + `labels/labels.geojson`) and `manifest.json` |
 | `mosaic_zoom.py` | Builds the zoom-23 dataset from the zoom-24 `fair_v2` chips (2 x 2 children stitched, area-averaged to 256 px) |
 | `notebooks/train_z23_upernet.ipynb` | Trains UPerNet + ConvNeXt-Tiny, exports ONNX, scores it |
 | `notebooks/train_z23_unet.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports ONNX, scores it |
