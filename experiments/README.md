@@ -11,7 +11,7 @@ U-Net on validation, uses openly licensed weights and already exports to ONNX fo
 |---|---|
 | `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
 | `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
-| `notebooks/evaluate_seagrass_colab.ipynb` | Exports the UPerNet checkpoint to ONNX and scores it with the same evaluation |
+| `notebooks/evaluate_seagrass_colab.ipynb` | Scores all three models in one workflow: the ONNX export of each (UPerNet ImageNet, U-Net, UPerNet DINOv3) on the same validation and test chips, threshold chosen on validation, one comparison table |
 | `unet_run/history.json`, `dinov3_run/history.json` | Loss, validation IoU and F1 per epoch, and the best epoch |
 | `unet_run/comparison.json`, `dinov3_run/comparison.json` | Precision, recall, F1 and IoU for every threshold from 0.1 to 0.9, on validation and test |
 
@@ -106,8 +106,8 @@ scored with the same evaluation.
 
 - **Colab T4 crash** ("unable to find an engine"): a notebook cell tries one training step and falls back from mixed
   precision to full precision (and, if needed, to cuDNN off).
-- **Colab disconnects:** the DINOv3 notebook copies the weights to Google Drive after every epoch
-  (`best_epoch.pt`, `last_epoch.pt`).
+- **Colab disconnects:** both training notebooks (U-Net and DINOv3) copy the weights to Google Drive after every
+  epoch (`best_epoch.pt`, `last_epoch.pt`, in `unet_run` and `dinov3_run`).
 
 ## Not done yet
 
