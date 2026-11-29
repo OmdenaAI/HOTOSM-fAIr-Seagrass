@@ -1,0 +1,1 @@
+epoch 21  val_iou 0.7155
