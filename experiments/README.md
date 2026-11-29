@@ -11,11 +11,17 @@ U-Net on validation, uses openly licensed weights and already exports to ONNX fo
 |---|---|
 | `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
 | `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
+| `notebooks/evaluate_seagrass_colab.ipynb` | Exports the UPerNet checkpoint to ONNX and scores it with the same evaluation |
 | `unet_run/history.json`, `dinov3_run/history.json` | Loss, validation IoU and F1 per epoch, and the best epoch |
 | `unet_run/comparison.json`, `dinov3_run/comparison.json` | Precision, recall, F1 and IoU for every threshold from 0.1 to 0.9, on validation and test |
 
 The trained weights (`.pt`, `.onnx`, about 130–150 MB each) are not in git; they are in the team Google Drive
 (`fairr/unet_run`, `fairr/dinov3_run`).
+
+**Running the notebooks:** each notebook clones the `ss-hot` library from this repo (branch
+`feature/seagrass-detection-dev`; the library is also on the `ss-hot` branch). It reads a GitHub token from a Colab
+secret named `GITHUB_TOKEN`: make a token with read access to `OmdenaAI/HOTOSM-fAIr-Seagrass`, then in Colab click the
+key icon, add the secret and turn on *Notebook access*. The token is removed from the clone's remote after cloning.
 
 ## Data: zoom 24
 
@@ -80,8 +86,10 @@ Training (Colab, Tesla T4):
 | U-Net | 7 | 15 | see note | mixed | not recorded |
 | UPerNet DINOv3 | 7 | 15 | 16 | full (fp16 failed on the T4) | 1 h 44 min (6 min 50 s per epoch, 5.0 GB GPU memory) |
 
-Note: the saved U-Net notebook holds the output of an earlier attempt that crashed (batch 8); the numbers above come
-from the run that finished. The UPerNet ImageNet scores come from the existing `seagrass_upernet.pt` checkpoint,
+Note: the U-Net notebook is saved without outputs. An earlier attempt at batch 8 crashed on the T4, so the notebook
+now runs the 4b GPU check first and trains at batch 16 like the other runs. The batch size of the U-Net run that
+finished was not recorded; its per-epoch log and scores are in `unet_run/history.json` and `unet_run/comparison.json`,
+and the numbers above come from them. The UPerNet ImageNet scores come from the existing `seagrass_upernet.pt` checkpoint,
 scored with the same evaluation.
 
 ## Findings
