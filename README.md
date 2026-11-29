@@ -6,7 +6,8 @@ pack (`fAIr-models/models/<pack>/`) stays a thin STAC / ZenML / Docker adapter. 
 model (a U-Net control, a tile-edge metric) live in the git-ignored `research/` folder.
 
 **Python:** >= 3.12. Research behind the choices: [`docs/research.md`](docs/research.md); progress:
-[`docs/progress.md`](docs/progress.md).
+[`docs/progress.md`](docs/progress.md). Data preparation, the train / validation / test split, the zoom-23 and
+zoom-22 datasets, and the pre- and postprocessing steps: [`data_prep/README.md`](data_prep/README.md).
 
 ## Inference path
 

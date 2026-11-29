@@ -1,0 +1,117 @@
+{
+  "method": "per-project square blocks, whole blocks held out, buffer ring between splits",
+  "block_tiles": 16,
+  "block_m": 37.8,
+  "buffer_tiles": 2,
+  "val_share": 0.1,
+  "test_share": 0.1,
+  "seed": 55,
+  "seeds_tried": 200,
+  "splits": {
+    "train": {
+      "chips": 8868,
+      "label_features": 9325
+    },
+    "validation": {
+      "chips": 1452,
+      "label_features": 1950
+    },
+    "test": {
+      "chips": 1636,
+      "label_features": 2156
+    }
+  },
+  "buffer_tiles_dropped": 1336,
+  "per_project": {
+    "55908": {
+      "train": {
+        "tiles": 3112,
+        "seagrass": 0.465
+      },
+      "validation": {
+        "tiles": 436,
+        "seagrass": 0.481
+      },
+      "test": {
+        "tiles": 508,
+        "seagrass": 0.45
+      },
+      "buffer": {
+        "tiles": 368,
+        "seagrass": 0.43
+      }
+    },
+    "55910": {
+      "train": {
+        "tiles": 2880,
+        "seagrass": 0.629
+      },
+      "validation": {
+        "tiles": 436,
+        "seagrass": 0.629
+      },
+      "test": {
+        "tiles": 616,
+        "seagrass": 0.673
+      },
+      "buffer": {
+        "tiles": 444,
+        "seagrass": 0.653
+      }
+    },
+    "55911": {
+      "train": {
+        "tiles": 2876,
+        "seagrass": 0.716
+      },
+      "validation": {
+        "tiles": 580,
+        "seagrass": 0.738
+      },
+      "test": {
+        "tiles": 512,
+        "seagrass": 0.686
+      },
+      "buffer": {
+        "tiles": 524,
+        "seagrass": 0.673
+      }
+    }
+  },
+  "touching_pairs": 0,
+  "mask_check": {
+    "train": {
+      "checked": 1191,
+      "mean": 0.99598,
+      "worst": 0.98598
+    },
+    "validation": {
+      "checked": 185,
+      "mean": 0.99599,
+      "worst": 0.98912
+    },
+    "test": {
+      "checked": 226,
+      "mean": 0.99574,
+      "worst": 0.98546
+    }
+  },
+  "moved_from_old_split": {
+    "train->train": 9156,
+    "train->test": 1828,
+    "train->buffer": 1364,
+    "train->validation": 1388,
+    "validation->train": 1312,
+    "validation->buffer": 152,
+    "validation->validation": 192,
+    "validation->test": 304,
+    "test->train": 1440,
+    "test->buffer": 164,
+    "test->validation": 264,
+    "test->test": 124
+  },
+  "source": "F:\\HOTOSM\\seagrass\\data\\fair",
+  "created": "2026-11-21 19:46:47",
+  "seconds": 30,
+  "note": "Project 55909 removed (4396 tiles: 3040 train / 392 val / 620 test / 344 buffer). split_map.png not regenerated."
+}

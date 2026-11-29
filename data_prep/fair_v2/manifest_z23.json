@@ -1,0 +1,35 @@
+{
+  "source": "fair_v2",
+  "source_zoom": 24,
+  "zoom": 23,
+  "children_per_side": 2,
+  "resampling": "cv2 INTER_AREA to 256x256",
+  "missing_children": "filled with black",
+  "buffer_ring": true,
+  "complete_only": false,
+  "dropped_buffer": 0,
+  "dropped_incomplete": 0,
+  "splits": {
+    "train": {
+      "chips": 2217,
+      "complete": 2217,
+      "children_count_hist": {
+        "4": 2217
+      }
+    },
+    "validation": {
+      "chips": 363,
+      "complete": 363,
+      "children_count_hist": {
+        "4": 363
+      }
+    },
+    "test": {
+      "chips": 409,
+      "complete": 409,
+      "children_count_hist": {
+        "4": 409
+      }
+    }
+  }
+}
