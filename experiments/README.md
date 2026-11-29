@@ -12,6 +12,7 @@ U-Net on validation, uses openly licensed weights and already exports to ONNX fo
 | `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
 | `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
 | `notebooks/evaluate_seagrass_colab.ipynb` | Scores all three models in one workflow: the ONNX export of each (UPerNet ImageNet, U-Net, UPerNet DINOv3) on the same validation and test chips, threshold chosen on validation, one comparison table |
+| `comparison_all_models.json` | The output of `evaluate_seagrass_colab.ipynb`: the summary table and full threshold sweeps for all three models |
 | `unet_run/history.json`, `dinov3_run/history.json` | Loss, validation IoU and F1 per epoch, and the best epoch |
 | `unet_run/comparison.json`, `dinov3_run/comparison.json` | Precision, recall, F1 and IoU for every threshold from 0.1 to 0.9, on validation and test |
 
@@ -72,6 +73,9 @@ early stop after 8 epochs without a better validation IoU. Code: `src/ss_hot` on
 ## Results
 
 The threshold is chosen on validation (best F1), then applied to test. Pixel-level scores, all chips together.
+All three rows come from one workflow, `notebooks/evaluate_seagrass_colab.ipynb`, which scores each model's ONNX
+export on the same chips (`comparison_all_models.json`). The scores each training notebook printed for its own model
+and the UPerNet are the same to three decimals.
 
 | Model | Threshold | Val F1 | Val IoU | Test Precision | Test Recall | Test F1 | Test IoU |
 |---|---|---|---|---|---|---|---|
