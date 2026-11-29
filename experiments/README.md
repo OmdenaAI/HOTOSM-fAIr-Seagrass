@@ -75,32 +75,31 @@ The threshold is chosen on validation (best F1), then applied to test. Pixel-lev
 
 | Model | Threshold | Val F1 | Val IoU | Test Precision | Test Recall | Test F1 | Test IoU |
 |---|---|---|---|---|---|---|---|
-| **UPerNet ImageNet** | 0.4 | 0.833 | **0.714** | 0.769 | 0.938 | **0.845** | **0.732** |
-| U-Net | 0.3 | 0.833 | **0.714** | 0.745 | 0.959 | 0.838 | 0.722 |
+| **UPerNet ImageNet** | 0.4 | 0.833 | 0.714 | 0.769 | 0.938 | **0.845** | **0.732** |
+| U-Net | 0.3 | **0.834** | **0.715** | 0.748 | 0.957 | 0.840 | 0.724 |
 | UPerNet DINOv3 | 0.4 | 0.821 | 0.696 | 0.759 | 0.932 | 0.837 | 0.719 |
 
 Training (Colab, Tesla T4):
 
 | Model | Best epoch | Epochs run | Batch | Precision | Time |
 |---|---|---|---|---|---|
-| U-Net | 7 | 15 | see note | mixed | not recorded |
+| U-Net | 7 | 15 | 16 | full (fp16 failed on the T4) | 1 h 22 min (about 5 min 30 s per epoch, 3.8 GB GPU memory) |
 | UPerNet DINOv3 | 7 | 15 | 16 | full (fp16 failed on the T4) | 1 h 44 min (6 min 50 s per epoch, 5.0 GB GPU memory) |
 
-Note: the U-Net notebook is saved without outputs. An earlier attempt at batch 8 crashed on the T4, so the notebook
-now runs the 4b GPU check first and trains at batch 16 like the other runs. The batch size of the U-Net run that
-finished was not recorded; its per-epoch log and scores are in `unet_run/history.json` and `unet_run/comparison.json`,
-and the numbers above come from them. The UPerNet ImageNet scores come from the existing `seagrass_upernet.pt` checkpoint,
+Note: the U-Net numbers come from the run saved in `notebooks/train_unet_colab.ipynb` (29 Nov 2026), whose per-epoch
+log and scores are in `unet_run/history.json` and `unet_run/comparison.json`. An earlier attempt at batch 8 crashed
+on the T4; the notebook now runs the 4b GPU check first and trains at batch 16 like the other runs. The UPerNet ImageNet scores come from the existing `seagrass_upernet.pt` checkpoint,
 scored with the same evaluation.
 
 ## Findings
 
-- **U-Net vs UPerNet:** tied on validation (IoU 0.714 for both). UPerNet is 1.0 point better on test IoU. With a
+- **U-Net vs UPerNet:** tied on validation (IoU 0.715 vs 0.714). UPerNet is 0.8 points better on test IoU. With a
   single seed this is within run-to-run variation, so it is a tie or a slight UPerNet edge.
 - **DINOv3 vs ImageNet pretraining:** DINOv3 did not help: 1.8 points lower validation IoU and 1.3 points lower test
   IoU. Its weights are also under Meta's DINOv3 licence, which would need HOT's review before deployment on fAIr.
 - **False positives:** all models have high recall (0.93–0.96) and lower precision (0.75–0.77): they mark seagrass
   where there is none more often than they miss it. This matches the risk that training tiles are mostly positive.
-- **ONNX export works** for the new models (DINOv3: largest ONNX vs torch difference 2.4e-07).
+- **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 
 ## Practical fixes made during the runs
 
@@ -113,4 +112,3 @@ scored with the same evaluation.
 
 - Per-project IoU / F1 table (the notebooks score all chips together).
 - Leave-one-project-out fold for the chosen model.
-- U-Net training time.
