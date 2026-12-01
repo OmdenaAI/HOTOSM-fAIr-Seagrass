@@ -6,7 +6,45 @@ The model takes RGB drone or aerial imagery and returns seagrass areas as GeoJSO
 
 ## Quick Start
 
-Open [`exploration_of_samples.ipynb`](exploration_of_samples.ipynb) in Google Colab and run all cells. The notebook installs its dependencies (`datasets`, `pillow`, `numpy`, `shapely`, `pandas`), loads the dataset from Hugging Face, analyses 300 random tiles per split (seed 42), and writes `seagrass_tile_stats.csv` with one row per tile.
+The exploration is one script, [`explore_seagrass.py`](explore_seagrass.py); the notebook just runs it on Colab.
+
+**Colab:** open [`exploration_of_samples.ipynb`](exploration_of_samples.ipynb), upload `explore_seagrass.py` to the
+Colab working folder (or clone this branch), and run all cells. The notebook installs `datasets` and `shapely` and
+runs `python explore_seagrass.py --limit 300`.
+
+**Locally:**
+
+```bash
+pip install datasets pillow numpy shapely pandas
+python explore_seagrass.py --limit 300   # 300 random tiles per split (seed 42), as in the report
+python explore_seagrass.py               # the whole dataset (downloads every parquet shard)
+```
+
+The script loads `hotosm/vhr-seagrass-segmentation` from Hugging Face, prints the report (image format, split sizes,
+split x project, class balance, features per tile, geometry checks, data issues, spatial leakage between splits,
+per-project and per-split summaries), and writes `seagrass_tile_stats.csv` with one row per tile.
+
+## Results file: `seagrass_tile_stats.csv`
+
+[`seagrass_tile_stats.csv`](seagrass_tile_stats.csv) is the per-tile output of the run behind the SG-1 report: 900
+tiles, 300 per split, zoom 22. It covers only projects 55908 and 55909, because the split sends all of test and
+almost all of validation to them (train 300 from 55908; validation 51 from 55908 and 249 from 55909; test 300 from
+55908).
+
+| Column | Meaning |
+| --- | --- |
+| `split` | `train`, `validation` or `test` |
+| `tile_id`, `project_id` | Tile name `OAM-<x>-<y>-<z>` and Tasking Manager project |
+| `tile_x`, `tile_y`, `tile_z` | Web-Mercator tile coordinates and zoom |
+| `num_features` | Seagrass polygons on the tile |
+| `seagrass_pixel_frac` | Share of mask pixels that are seagrass (0 = empty tile) |
+| `mask_values` | Values present in the mask (`0,255`, `0` or `255`) |
+| `invalid_geoms` | Invalid polygons on the tile |
+| `black_frac` | Share of black (no-data) pixels |
+
+In this sample: 179 empty tiles, 0 invalid geometries, 0 black pixels. The CSV was written by an earlier version of
+the script. The current `explore_seagrass.py` also writes `median_poly_area_m2` (median polygon area) and `rgb_std`
+(image contrast), so a re-run gives two more columns. The rows can also differ, because the sample is random.
 
 ## Documentation
 
@@ -45,7 +83,9 @@ Both cover four Tasking Manager projects in Timor-Leste. Data is loaded from Hug
 .
 ├── Docs/
 │   └── seagrass-dataset.md        # SG-1 report
-├── exploration_of_samples.ipynb   # Exploration notebook (SG-1)
+├── explore_seagrass.py            # Exploration script (SG-1): report + per-tile CSV
+├── exploration_of_samples.ipynb   # Runs explore_seagrass.py on Colab
+├── seagrass_tile_stats.csv        # Per-tile results of the SG-1 run (900 tiles)
 └── README.md
 ```
 

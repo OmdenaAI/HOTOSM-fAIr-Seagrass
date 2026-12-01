@@ -2,7 +2,7 @@
 
 **Ticket:** SG-1 Seagrass: Dataset exploration of hotosm/vhr-seagrass-segmentation
 **Date:** 2026-11-19
-**Files:** `exploration_of_samples.ipynb`
+**Files:** `explore_seagrass.py` (the analysis), `exploration_of_samples.ipynb` (runs it on Colab), `seagrass_tile_stats.csv` (per-tile results)
 
 ## Summary
 
