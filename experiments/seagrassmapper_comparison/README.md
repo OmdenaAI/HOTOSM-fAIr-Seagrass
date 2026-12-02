@@ -4,6 +4,13 @@ This folder holds the distribution analysis of **SeagrassMapper** ([CoastalEcolo
 
 The plan is to train on SeagrassMapper (drone data) first, then fine-tune on fAIr z23. The two datasets are not mixed in one training run.
 
+**Decision: don't combine the datasets. Use the cleaned SeagrassMapper drone chips for pretraining, then fine-tune on fAIr z23, and keep the result only if it beats the fAIr-only baseline (test F1 0.845).** The aerial SeagrassMapper sites are not used.
+
+Reasons:
+- **The datasets differ too much to mix in one training set.** Pixel KS D is 0.54 / 0.28 / 0.76 (R/G/B), and 0.70–0.85 for seagrass pixels alone. The scale, habitat and class balance also differ (26% vs 60% seagrass).
+- **The aerial sites don't overlap with fAIr at all** (D ≈ 1.0).
+- **The drone chips are close enough to help as pretraining** once they're cleaned, rescaled to the z23 ground width and colour-augmented. Fine-tuning on fAIr then adapts the model to its domain.
+
 **Main finding:** SeagrassMapper is mostly background (25.8% seagrass pixels, 51% empty chips), while fAIr z23 is mostly seagrass (60%, almost no empty chips). The two also differ strongly in colour, scale and habitat. Only the drone part of SeagrassMapper overlaps with fAIr at all; the aerial sites do not overlap (pixel KS D ≈ 1.0).
 
 ---
