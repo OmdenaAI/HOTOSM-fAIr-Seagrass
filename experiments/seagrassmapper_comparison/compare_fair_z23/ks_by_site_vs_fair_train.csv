@@ -1,0 +1,9 @@
+group,label,R_all_D_vs_fair_train,R_sg_D_vs_fair_train,R_bg_D_vs_fair_train,G_all_D_vs_fair_train,G_sg_D_vs_fair_train,G_bg_D_vs_fair_train,B_all_D_vs_fair_train,B_sg_D_vs_fair_train,B_bg_D_vs_fair_train
+fair_train,fAIr z23 (Timor-Leste),0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+site_S1_horsens_htr,Horsens (htr),0.5281,0.9079,0.5152,0.2792,0.6179,0.2061,0.7456,0.9475,0.7398
+site_S1_horsens_num,Horsens (numbered),0.4194,0.9209,0.4242,0.3491,0.5656,0.2575,0.7311,0.9579,0.74
+site_S3_nissum,Nissum,0.5382,0.8784,0.5769,0.1734,0.8068,0.0952,0.7202,0.8469,0.7359
+site_S2_lovns_or_test,Lovns,0.6969,0.8867,0.4549,0.6149,0.8195,0.2753,0.9128,0.8933,0.9455
+site_S4_nykobing_mors,Mors,0.5039,0.5763,0.4525,0.2889,0.3024,0.2866,0.6883,0.6975,0.6836
+site_SX_south,South,0.8994,0.9409,0.876,0.7067,0.8158,0.6851,0.8843,0.8772,0.8984
+site_SX_ns_south,NS south,0.7824,0.8097,0.7616,0.727,0.7564,0.6996,0.788,0.7818,0.8065

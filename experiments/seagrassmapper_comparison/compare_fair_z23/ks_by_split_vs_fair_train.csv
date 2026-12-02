@@ -1,0 +1,9 @@
+group,label,R_all_D_vs_fair_train,R_sg_D_vs_fair_train,R_bg_D_vs_fair_train,G_all_D_vs_fair_train,G_sg_D_vs_fair_train,G_bg_D_vs_fair_train,B_all_D_vs_fair_train,B_sg_D_vs_fair_train,B_bg_D_vs_fair_train
+fair_train,fAIr train,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+fair_val,fAIr val,0.1162,0.1244,0.0887,0.1225,0.1303,0.093,0.1363,0.1464,0.1053
+fair_test,fAIr test,0.0482,0.0735,0.0265,0.0584,0.0856,0.0223,0.0608,0.0895,0.0172
+sm_drone_train,SM drone train,0.5442,0.8415,0.5098,0.2818,0.7025,0.1865,0.7601,0.8493,0.759
+sm_drone_val,SM drone val,0.6114,0.8297,0.5703,0.2872,0.6234,0.1859,0.7489,0.846,0.7302
+sm_air_horsens,SM aerial Horsens,0.9999,0.9999,0.9999,0.9991,0.9997,0.9994,0.9986,0.9991,0.999
+sm_air_skive,SM aerial Skive,0.9643,0.9999,0.9635,0.9603,0.9996,0.9633,0.9575,0.9986,0.9607
+sm_air_lovns,SM aerial Lovns,1.0,1.0,1.0,0.9999,1.0,0.9999,1.0,1.0,1.0

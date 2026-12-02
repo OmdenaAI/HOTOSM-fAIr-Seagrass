@@ -165,9 +165,51 @@ For reference, the gaps inside fAIr itself are much smaller:
 
 ### 4.2 Per-band histograms
 
-Each panel shows the share of pixels at each value (0–255) for one band (rows) and one pixel class (columns). The curves are exact full-dataset histograms, and the KS D in each panel is computed from them.
+All histograms are exact full-dataset counts per band (0–255), split into all, seagrass and background pixels.
+
+There are three figures:
+- **Overview:** fAIr train vs SeagrassMapper drone train, overlaid.
+- **By split:** every split of both datasets.
+- **By site:** every SeagrassMapper drone site.
+
+fAIr z23 comes from a single site in Timor-Leste, so it has no per-site breakdown.
+
+**Overview.** Rows are bands and columns are pixel classes. The KS D in each panel compares the two datasets.
 
 ![Per-band histograms, fAIr z23 train vs SeagrassMapper drone train](compare_fair_z23/histograms_fair_vs_sm.png)
+
+**By split.** There is one column per split and one row per band.
+- In each panel, the orange curve is seagrass pixels and the blue curve is background pixels.
+- The dashed grey curve is fAIr train (all pixels), included as a reference.
+- D is the KS distance of the split's pixels from fAIr train, using all pixels.
+- The KS D for all, seagrass and background pixels is in `compare_fair_z23/ks_by_split_vs_fair_train.csv`.
+
+![Per-band histograms by split](compare_fair_z23/histograms_by_split.png)
+
+**By site** (SeagrassMapper drone train + val pooled per site). The layout is the same as the split figure. The KS D for all, seagrass and background pixels is in `compare_fair_z23/ks_by_site_vs_fair_train.csv`.
+
+![Per-band histograms by site](compare_fair_z23/histograms_by_site.png)
+
+KS D of each drone site vs fAIr train, by pixel class (R / G / B):
+
+| Site | All pixels | Seagrass pixels | Background pixels |
+| --- | --- | --- | --- |
+| Mors | 0.50 / 0.29 / 0.69 | 0.58 / 0.30 / 0.70 | 0.45 / 0.29 / 0.68 |
+| Nissum | 0.54 / 0.17 / 0.72 | 0.88 / 0.81 / 0.85 | 0.58 / 0.10 / 0.74 |
+| Horsens (numbered) | 0.42 / 0.35 / 0.73 | 0.92 / 0.57 / 0.96 | 0.42 / 0.26 / 0.74 |
+| Horsens (htr) | 0.53 / 0.28 / 0.75 | 0.91 / 0.62 / 0.95 | 0.52 / 0.21 / 0.74 |
+| Lovns | 0.70 / 0.61 / 0.91 | 0.89 / 0.82 / 0.89 | 0.45 / 0.28 / 0.95 |
+| NS south | 0.78 / 0.73 / 0.79 | 0.81 / 0.76 / 0.78 | 0.76 / 0.70 / 0.81 |
+| South | 0.90 / 0.71 / 0.88 | 0.94 / 0.82 / 0.88 | 0.88 / 0.69 / 0.90 |
+
+What the split and site figures add:
+- **fAIr is consistent across its splits.** Train, val and test have almost the same curves (D 0.05–0.14).
+- **The aerial SeagrassMapper sites sit far from fAIr.** Their curves are dark, narrow spikes around 40–90, with no overlap (D 0.96–1.00).
+- **The drone sites differ a lot from each other:**
+  - **Mors is closest to fAIr:** its seagrass and background are both close to the fAIr peak, with seagrass D as low as 0.30 in green.
+  - **Nissum and Horsens** have background close to fAIr in green (D 0.10–0.26), but much darker seagrass.
+  - **South and NS south are the furthest** (D 0.69–0.94 in every band and class), and their seagrass and background overlap heavily.
+- **For pretraining,** Mors, Nissum and Horsens are the closest SeagrassMapper sites to fAIr. If chips need to be dropped or down-weighted, start with the `south` and `ns_south` groups, which are also undocumented.
 
 What the histograms show:
 - **fAIr is a narrow grey peak.** All three bands peak at about 140–145 with a narrow spread (std about 7–10).
@@ -242,7 +284,9 @@ What this means for training on one and fine-tuning on the other:
 | --- | --- |
 | `scripts/analyze_sm.py` | SeagrassMapper distribution analysis (per chip, per group, KS tests, chip grids) |
 | `scripts/compare_fair_sm.py` | fAIr z23 vs SeagrassMapper comparison (rasterises fAIr labels, exact histograms, KS tests, split checks) |
-| `scripts/plot_hist.py` | Per-band histogram figure |
+| `scripts/plot_hist.py` | Per-band histogram overview figure (fAIr train vs SeagrassMapper drone train) |
+| `scripts/site_histograms.py` | Exact per-band histograms for each SeagrassMapper drone site |
+| `scripts/plot_hist_groups.py` | Per-split and per-site histogram figures and their KS D vs fAIr train |
 | `per_chip.csv` | Per-chip SeagrassMapper statistics |
 | `summary.json`, `ks_matrices.txt`, `ks_pairs.csv` | SeagrassMapper group summaries and KS tests |
 | `chips_*.png`, `chips_fam_*.png` | Sample chips per split and per site |
@@ -251,7 +295,10 @@ What this means for training on one and fine-tuning on the other:
 | `compare_fair_z23/ks_pairs_combined.csv`, `ks_matrices_combined.txt` | Cross-dataset KS tests (all, seagrass and background pixels) |
 | `compare_fair_z23/per_chip_combined.csv` | Per-chip statistics for both datasets |
 | `compare_fair_z23/histograms.npz` | Exact pixel histograms (all, seagrass, background) |
-| `compare_fair_z23/histograms_fair_vs_sm.png` | Per-band histogram figure (section 4.2) |
+| `compare_fair_z23/histograms_fair_vs_sm.png` | Per-band histogram overview (section 4.2) |
+| `compare_fair_z23/histograms_by_split.png`, `ks_by_split_vs_fair_train.csv` | Per-band histograms and KS D for every split (section 4.2) |
+| `compare_fair_z23/histograms_sites.npz` | Exact per-band histograms per SeagrassMapper drone site |
+| `compare_fair_z23/histograms_by_site.png`, `ks_by_site_vs_fair_train.csv` | Per-band histograms and KS D for every drone site (section 4.2) |
 | `compare_fair_z23/fair_geo.json`, `fair_split_map.png` | fAIr split geography and overlap check |
 | `compare_fair_z23/chips_fair_*.png` | fAIr sample chips with masks |
 
@@ -263,6 +310,9 @@ The datasets are not in git. Download SeagrassMapper from Hugging Face ([Coastal
 python -I scripts/analyze_sm.py <SeagrassMapper_dir> .
 python -I scripts/compare_fair_sm.py <fair_v2_z23_dir> <SeagrassMapper_dir> per_chip.csv compare_fair_z23
 python -I scripts/plot_hist.py compare_fair_z23/histograms.npz compare_fair_z23/histograms_fair_vs_sm.png
+python -I scripts/site_histograms.py <SeagrassMapper_dir> per_chip.csv compare_fair_z23/histograms_sites.npz
+python -I scripts/plot_hist_groups.py compare_fair_z23/histograms_by_split.png compare_fair_z23/ks_by_split_vs_fair_train.csv "Per-band histograms by split" compare_fair_z23/histograms.npz fair_train="fAIr train" fair_val="fAIr val" fair_test="fAIr test" sm_drone_train="SM drone train" sm_drone_val="SM drone val" sm_air_horsens="SM aerial Horsens" sm_air_skive="SM aerial Skive" sm_air_lovns="SM aerial Lovns"
+python -I scripts/plot_hist_groups.py compare_fair_z23/histograms_by_site.png compare_fair_z23/ks_by_site_vs_fair_train.csv "Per-band histograms by site (SeagrassMapper drone train + val)" compare_fair_z23/histograms.npz,compare_fair_z23/histograms_sites.npz fair_train="fAIr z23 (Timor-Leste)" site_S1_horsens_htr="Horsens (htr)" site_S1_horsens_num="Horsens (numbered)" site_S3_nissum="Nissum" site_S2_lovns_or_test="Lovns" site_S4_nykobing_mors="Mors" site_SX_south="South" site_SX_ns_south="NS south"
 ```
 
 Requirements: numpy, pandas, scipy, pillow, matplotlib.
