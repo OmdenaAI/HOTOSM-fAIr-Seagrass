@@ -27,6 +27,25 @@ Reasons:
 | Labels | PNG masks (mixed 8-bit and 16-bit) | PNG masks | GeoJSON polygons (`seamark:type=seagrass`) |
 | Chips | 2,813 train / 554 val / 45 test | Horsens 45 / Skive 169 / Lovns 20 | 2,217 train / 363 val / 409 test |
 
+### 1.1 Resolution and ground area per chip (computed)
+
+The script `compare_fair_sm.py` writes this table to `compare_fair_z23/resolution.csv`.
+- **fAIr:** ground resolution is computed per chip from its Web-Mercator tile row (centre latitude), as 156543.03 × cos(lat) / 2^23 m/px.
+- **SeagrassMapper:** the PNGs carry no georeference, so the script uses the resolutions stated in the paper (UAV about 3 cm, orthophotos 12.5 cm).
+
+| Group | Chips | Chip size (px) | Ground resolution (cm/px) | Chip width (m) | Chip area (m²) | Total area (m²) |
+| --- | --- | --- | --- | --- | --- | --- |
+| fAIr train | 2,217 | 256 | 1.845 | 4.72 | 22.3 | 49,484 |
+| fAIr val | 363 | 256 | 1.845 | 4.72 | 22.3 | 8,102 |
+| fAIr test | 409 | 256 | 1.845 | 4.72 | 22.3 | 9,129 |
+| SeagrassMapper drone train | 2,813 | 512 | 3.0 (paper) | 15.36 | 235.9 | 663,670 |
+| SeagrassMapper drone val | 554 | 512 | 3.0 (paper) | 15.36 | 235.9 | 130,705 |
+| SeagrassMapper aerial Horsens | 45 | 512 | 12.5 (paper) | 64.0 | 4,096 | 184,320 |
+| SeagrassMapper aerial Skive | 169 | 512 | 12.5 (paper) | 64.0 | 4,096 | 692,224 |
+| SeagrassMapper aerial Lovns | 20 | 512 | 12.5 (paper) | 64.0 | 4,096 | 81,920 |
+
+One SeagrassMapper drone chip covers about 10.6× the ground area of one fAIr z23 chip. Overall, the drone training set covers about 13× more ground than fAIr train.
+
 **Equivalent zoom levels:**
 - **Drone (3 cm/px):** about z21.5 in Denmark, the same detail as fAIr **z22**.
 - **Aerial (12.5 cm/px):** about z19.4 in Denmark, the same detail as fAIr **z20**.
@@ -130,15 +149,19 @@ What stands out:
 
 ### 4.1 Pixel KS D vs fAIr train
 
-| SeagrassMapper group | All pixels R / G / B | Seagrass pixels R / G / B | Chip coverage D | Brightness D | Sharpness D |
-| --- | --- | --- | --- | --- | --- |
-| Drone train | 0.54 / 0.28 / 0.76 | 0.84 / 0.70 / 0.85 | 0.60 | 0.66 | 0.58 |
-| Drone val | 0.61 / 0.29 / 0.75 | 0.83 / 0.62 / 0.85 | 0.56 | 0.70 | 0.60 |
-| Aerial Horsens | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.66 | 1.00 | 0.98 |
-| Aerial Skive | 0.96 / 0.96 / 0.96 | 1.00 / 1.00 / 1.00 | 0.50 | 0.98 | 0.89 |
-| Aerial Lovns | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.34 | 1.00 | 1.00 |
+Pixel KS D is given for all pixels, seagrass pixels and background pixels. These are the `pix{R,G,B}_D`, `_sg_D` and `_bg_D` columns of `compare_fair_z23/ks_pairs_combined.csv`.
 
-For reference, the gaps inside fAIr itself are much smaller: train vs val pixel D is 0.12–0.14, and train vs test is 0.05–0.06.
+| SeagrassMapper group | All pixels R / G / B | Seagrass pixels R / G / B | Background pixels R / G / B | Chip coverage D | Brightness D | Sharpness D |
+| --- | --- | --- | --- | --- | --- | --- |
+| Drone train | 0.54 / 0.28 / 0.76 | 0.84 / 0.70 / 0.85 | 0.51 / 0.19 / 0.76 | 0.60 | 0.66 | 0.58 |
+| Drone val | 0.61 / 0.29 / 0.75 | 0.83 / 0.62 / 0.85 | 0.57 / 0.19 / 0.73 | 0.56 | 0.70 | 0.60 |
+| Aerial Horsens | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.66 | 1.00 | 0.98 |
+| Aerial Skive | 0.96 / 0.96 / 0.96 | 1.00 / 1.00 / 1.00 | 0.96 / 0.96 / 0.96 | 0.50 | 0.98 | 0.89 |
+| Aerial Lovns | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.34 | 1.00 | 1.00 |
+
+For reference, the gaps inside fAIr itself are much smaller:
+- **Train vs val:** pixel D is 0.12–0.14 for all pixels and 0.09–0.11 for background.
+- **Train vs test:** pixel D is 0.05–0.06 for all pixels and 0.02–0.03 for background.
 
 ### 4.2 Per-band histograms
 
@@ -223,8 +246,9 @@ What this means for training on one and fine-tuning on the other:
 | `per_chip.csv` | Per-chip SeagrassMapper statistics |
 | `summary.json`, `ks_matrices.txt`, `ks_pairs.csv` | SeagrassMapper group summaries and KS tests |
 | `chips_*.png`, `chips_fam_*.png` | Sample chips per split and per site |
-| `compare_fair_z23/summary_combined.csv` | Group summaries for both datasets |
-| `compare_fair_z23/ks_pairs_combined.csv`, `ks_matrices_combined.txt` | Cross-dataset KS tests |
+| `compare_fair_z23/summary_combined.csv` | Group summaries for both datasets (incl. resolution and ground area) |
+| `compare_fair_z23/resolution.csv` | Ground resolution, chip width and area, and total area per group (section 1.1) |
+| `compare_fair_z23/ks_pairs_combined.csv`, `ks_matrices_combined.txt` | Cross-dataset KS tests (all, seagrass and background pixels) |
 | `compare_fair_z23/per_chip_combined.csv` | Per-chip statistics for both datasets |
 | `compare_fair_z23/histograms.npz` | Exact pixel histograms (all, seagrass, background) |
 | `compare_fair_z23/histograms_fair_vs_sm.png` | Per-band histogram figure (section 4.2) |

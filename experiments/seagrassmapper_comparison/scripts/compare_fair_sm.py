@@ -11,6 +11,17 @@ from scipy.stats import ks_2samp
 
 FAIR, SM, SMCSV, OUT = map(Path, sys.argv[1:5]); OUT.mkdir(parents=True, exist_ok=True)
 TS = 256
+# SeagrassMapper PNGs carry no georeference: ground resolution is taken from the paper
+# (Pawar et al. 2025, Sec. 2: UAV about 3 cm, airplane orthophotos 12.5 cm).
+SM_GSD_CM = {"sm_drone_train": 3.0, "sm_drone_val": 3.0, "sm_air_horsens": 12.5,
+             "sm_air_skive": 12.5, "sm_air_lovns": 12.5}
+SM_PX = 512
+
+def tile_gsd_cm(ty, z=23):
+    """Ground size of one pixel (cm) at the centre latitude of Web-Mercator tile row ty."""
+    n = 2 ** z
+    lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (ty + 0.5) / n))))
+    return 100 * 156543.03392 * math.cos(math.radians(lat)) / n
 
 def gpx(lon, lat, z):
     n = 2 ** z * TS
@@ -77,7 +88,10 @@ for s, g in [("train", "fair_train"), ("validation", "fair_val"), ("test", "fair
         m = fair_mask(tx, ty).astype(bool)
         mo = fair_mask(tx, ty, s).astype(bool)
         own_vs_union.append((g, m.mean(), mo.mean()))
-        r = chipstats(a, m); r.update(group=g, file=f.name, tx=tx, ty=ty); rows.append(r)
+        r = chipstats(a, m); r.update(group=g, file=f.name, tx=tx, ty=ty)
+        gsd = tile_gsd_cm(ty, int(z)); r.update(px=a.shape[1], gsd_cm=gsd, chip_width_m=gsd * a.shape[1] / 100,
+                                                chip_area_m2=(gsd * a.shape[1] / 100) * (gsd * a.shape[0] / 100))
+        rows.append(r)
         addh(g, a, m)
     print(g, "done", flush=True)
 
@@ -95,6 +109,8 @@ for g, d in smdirs.items():
         if mm.ndim == 3: mm = mm[..., 0]
         addh(g, a, mm > 0)
     sub = sm[sm.group == oldname[g]].copy(); sub["group"] = g
+    sub["px"] = SM_PX; sub["gsd_cm"] = SM_GSD_CM[g]
+    sub["chip_width_m"] = SM_GSD_CM[g] * SM_PX / 100; sub["chip_area_m2"] = sub["chip_width_m"] ** 2
     rows += sub.to_dict("records")
     print(g, "done", flush=True)
 
@@ -115,7 +131,10 @@ for g in G:
              bins=[int(((pf > a) & (pf <= b)).sum()) for a, b in [(0, .01), (.01, .1), (.1, .5), (.5, .9), (.9, .9999999)]],
              chip_pos_median=pf.median(), black_chips=int((sub.black_frac > 0).sum()),
              black_pix_pct=100 * sub.black_frac.mean(),
-             bright=sub.bright.mean(), sharp=sub.gx_sharp.mean())
+             bright=sub.bright.mean(), sharp=sub.gx_sharp.mean(),
+             px=int(sub.px.iloc[0]), gsd_cm_mean=sub.gsd_cm.mean(), gsd_cm_min=sub.gsd_cm.min(), gsd_cm_max=sub.gsd_cm.max(),
+             chip_width_m=sub.chip_width_m.mean(), chip_area_m2=sub.chip_area_m2.mean(),
+             total_area_m2=sub.chip_area_m2.sum())
     v = np.arange(256)
     for ci, c in enumerate("RGB"):
         for k in ("all", "pos", "neg"):
@@ -125,6 +144,8 @@ for g in G:
     out[g] = o
 summary = pd.DataFrame(out).T
 summary.to_csv(OUT / "summary_combined.csv")
+res_cols = ["n", "px", "gsd_cm_mean", "gsd_cm_min", "gsd_cm_max", "chip_width_m", "chip_area_m2", "total_area_m2"]
+summary[res_cols].to_csv(OUT / "resolution.csv")
 
 mats = {}
 for name, kind in [("pixel_all", "all"), ("pixel_seagrass", "pos"), ("pixel_background", "neg")]:
@@ -143,6 +164,7 @@ for i, a in enumerate(G):
         for ci, c in enumerate("RGB"):
             r[f"pix{c}_D"] = mats[f"pixel_all_{c}"].loc[a, b]
             r[f"pix{c}_sg_D"] = mats[f"pixel_seagrass_{c}"].loc[a, b]
+            r[f"pix{c}_bg_D"] = mats[f"pixel_background_{c}"].loc[a, b]
         chipks.append(r)
 pd.DataFrame(chipks).to_csv(OUT / "ks_pairs_combined.csv", index=False)
 with open(OUT / "ks_matrices_combined.txt", "w") as fh:
