@@ -143,6 +143,28 @@ What stands out:
 - **The splits match each other.** Pixel KS D between train and test is only 0.05–0.06.
 - **Some labels are uncertain.** 70 label features carry notes such as "unsure" or "please validate" (41 in train, 24 in val, 5 in test).
 
+### 3.1 Per site: why fAIr has no per-site breakdown here
+
+fAIr's "sites" are its drone flights: fAIr projects 55908, 55910 and 55911. Project 55909 was removed because it was under-mapped (`data_prep/README.md`). A per-site breakdown of the statistics above is **not possible from the released data**, for three reasons:
+- **The chip names don't carry the project.** They are only `OAM-<x>-<y>-<z>`.
+- **The flights touch each other,** so chips can't be assigned to a project by position (`data_prep/README.md`, section 2).
+- **The chip-to-project mapping isn't in the repo or the dataset.** The split was built with a `projects.json` mapping, and neither `splits.json` nor the manifests contain it.
+
+The split manifest (`data_prep/fair_v2/manifest.json`) does record each project's tile counts and seagrass share. These are at zoom 24; each z23 chip is 2×2 z24 tiles:
+
+| Project (flight) | Train tiles (z24) | Val tiles | Test tiles | Seagrass share: train / val / test |
+| --- | --- | --- | --- | --- |
+| 55908 | 3,112 | 436 | 508 | 46.5% / 48.1% / 45.0% |
+| 55910 | 2,880 | 436 | 616 | 62.9% / 62.9% / 67.3% |
+| 55911 | 2,876 | 580 | 512 | 71.6% / 73.8% / 68.6% |
+
+What this shows:
+- **Every split contains every flight,** in similar proportions, because the split was made per project.
+- **Seagrass share differs between flights** (46–72%), but each flight's share is close across its splits (within 0.05).
+- **So fAIr's split-level statistics already mix the three sites evenly.** That is why the splits match so closely (D 0.05–0.14).
+
+**To add a per-site breakdown later:** export the chip-to-project mapping used by `data_prep/split_blocks.py --projects`. The scripts can then group fAIr chips by project the same way they group SeagrassMapper chips by site.
+
 ---
 
 ## 4. SeagrassMapper vs fAIr z23
@@ -172,7 +194,7 @@ There are three figures:
 - **By split:** every split of both datasets.
 - **By site:** every SeagrassMapper drone site.
 
-fAIr z23 comes from a single site in Timor-Leste, so it has no per-site breakdown.
+fAIr z23 has no per-site histogram: its chips cannot be mapped to their drone flights (see section 3.1).
 
 **Overview.** Rows are bands and columns are pixel classes. The KS D in each panel compares the two datasets.
 
