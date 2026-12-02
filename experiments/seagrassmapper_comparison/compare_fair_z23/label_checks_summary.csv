@@ -1,0 +1,9 @@
+group,chips,mmu_px,non_binary_masks,chips_with_small_seagrass,small_seagrass_patches,small_seagrass_pct_of_seagrass_px,chips_with_small_holes,small_holes,chips_with_flagged_labels,flagged_pct_of_seagrass_px
+sm_drone_train,2813,872.7,0,8,10,0.0,36,43,0,0.0
+sm_drone_val,554,872.7,0,0,0,0.0,1,3,0,0.0
+sm_air_horsens,45,50.3,0,0,0,0.0,1,1,0,0.0
+sm_air_skive,169,50.3,0,11,14,0.0,15,24,0,0.0
+sm_air_lovns,20,50.3,0,2,3,0.0,3,3,0,0.0
+fair_train,2217,2306.0,0,891,2918,2.501,380,2064,42,0.217
+fair_val,363,2306.0,0,135,501,2.353,126,1847,18,0.991
+fair_test,409,2306.0,0,162,721,3.583,79,383,5,0.039

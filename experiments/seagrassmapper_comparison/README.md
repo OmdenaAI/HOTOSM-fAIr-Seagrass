@@ -231,9 +231,36 @@ What the histograms show:
 | Geometry | vectors rasterised to masks in UTM | 13,431 features: Polygon (13,355) and MultiPolygon (76), WGS84 |
 | File format | one single-channel PNG mask per chip, 512×512 | one GeoJSON per split, `labels/labels.geojson`; masks must be rasterised onto each `OAM-x-y-23` tile |
 | Mask encoding | values 0/1 in every file; of the 3,601 unique masks, 2,561 are 8-bit `L` and 1,040 are 16-bit `I;16` (808 drone train, 232 drone val) | rasterised as 0/1 in this analysis |
-| Uncertain labels | none flagged | 70 features with notes: "please validate if seagrass or not" (40), "check if seagrass" (16), "unsure" (14) |
+| Uncertain labels | no uncertainty field exists (binary PNG masks only, none in the paper); measured against its protocol in section 4.3.1 | 70 features with notes: "please validate if seagrass or not" (40), "check if seagrass" (16), "unsure" (14) |
 | Image–label pairing | the image and the cropped mask share a filename | tile x/y/z from the filename, located against polygons in Web-Mercator |
 | Image derivation | original drone or orthophoto crops | z24 tiles stitched 2×2 and averaged down to 256×256 with `cv2.INTER_AREA` |
+
+#### 4.3.1 Label uncertainty, measured
+
+SeagrassMapper can't flag uncertain labels: its masks are binary PNGs, and neither the dataset nor the paper marks any label as unsure. So `scripts/label_checks.py` checks it in the two ways its labels can be wrong:
+- **Mask values:** whether every mask contains only 0 and 1.
+- **Protocol compliance:** whether there are patches smaller than its own 1 m minimum mapping unit (MMU), which the annotation protocol forbids. This applies to both seagrass patches and sand holes.
+
+The same patch check is run on fAIr, together with the share of its labels that carry an uncertainty note.
+- **Rules for the patch count:** a patch counts as small if its area is below a 1 m diameter circle (0.785 m²). That is 873 px at 3 cm, 50 px at 12.5 cm and 2,306 px at fAIr z23. Patches touching the chip edge are not counted, because the tiling may have cut them.
+- **Outputs:** the per-chip results are in `compare_fair_z23/label_checks_per_chip.csv` and the summary in `label_checks_summary.csv`.
+
+| Group | Chips | Non-binary masks | Chips with seagrass patches < 1 m | Seagrass patches < 1 m | Their share of seagrass pixels | Sand holes < 1 m | Chips with noted (uncertain) labels | Noted labels' share of seagrass pixels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SM drone train | 2,813 | 0 | 8 (0.3%) | 10 | < 0.001% | 43 in 36 chips | n/a (no field) | n/a |
+| SM drone val | 554 | 0 | 0 | 0 | 0% | 3 in 1 chip | n/a | n/a |
+| SM aerial Horsens | 45 | 0 | 0 | 0 | 0% | 1 in 1 chip | n/a | n/a |
+| SM aerial Skive | 169 | 0 | 11 (6.5%) | 14 | < 0.001% | 24 in 15 chips | n/a | n/a |
+| SM aerial Lovns | 20 | 0 | 2 (10%) | 3 | < 0.001% | 3 in 3 chips | n/a | n/a |
+| fAIr train | 2,217 | 0 | 891 (40%) | 2,918 | 2.5% | 2,064 in 380 chips | 42 | 0.22% |
+| fAIr val | 363 | 0 | 135 (37%) | 501 | 2.4% | 1,847 in 126 chips | 18 | 0.99% |
+| fAIr test | 409 | 0 | 162 (40%) | 721 | 3.6% | 383 in 79 chips | 5 | 0.04% |
+
+What this establishes:
+- **SeagrassMapper's masks are internally consistent.** All of them are binary, and they follow the 1 m rule almost everywhere: there are only 10 sub-1 m seagrass patches in 2,813 drone training chips. No label-level uncertainty can be measured beyond this, because the data doesn't record it.
+- **SeagrassMapper's uncertainty is systematic, not per label.** By protocol, every seagrass patch under 1 m is labelled as background. So sparse or small seagrass is consistently missing from its masks, and nothing marks where.
+- **fAIr is labelled at a much finer level.** About 40% of fAIr chips contain seagrass patches under 1 m, and these patches make up 2.4–3.6% of all seagrass pixels. A SeagrassMapper model will never have been taught to find patches this small.
+- **fAIr's explicit uncertainty is small but uneven.** Noted labels cover 0.22% of seagrass pixels in train, 0.99% in val and 0.04% in test. Val is the most affected, so check validation-based threshold choices with and without these labels.
 
 What this means for training on one and fine-tuning on the other:
 - **The label granularity differs.** SeagrassMapper labels ignore patches under 1 m, but fAIr outlines small patches. A model pretrained on SeagrassMapper will tend to produce smoother, blob-like masks that fine-tuning must sharpen.
@@ -285,12 +312,14 @@ What this means for training on one and fine-tuning on the other:
 | `scripts/analyze_sm.py` | SeagrassMapper distribution analysis (per chip, per group, KS tests, chip grids) |
 | `scripts/compare_fair_sm.py` | fAIr z23 vs SeagrassMapper comparison (rasterises fAIr labels, exact histograms, KS tests, split checks) |
 | `scripts/plot_hist.py` | Per-band histogram overview figure (fAIr train vs SeagrassMapper drone train) |
+| `scripts/label_checks.py` | Label checks for both datasets: mask values, patches under the 1 m MMU, fAIr noted labels (section 4.3.1) |
 | `scripts/site_histograms.py` | Exact per-band histograms for each SeagrassMapper drone site |
 | `scripts/plot_hist_groups.py` | Per-split and per-site histogram figures and their KS D vs fAIr train |
 | `per_chip.csv` | Per-chip SeagrassMapper statistics |
 | `summary.json`, `ks_matrices.txt`, `ks_pairs.csv` | SeagrassMapper group summaries and KS tests |
 | `chips_*.png`, `chips_fam_*.png` | Sample chips per split and per site |
 | `compare_fair_z23/summary_combined.csv` | Group summaries for both datasets (incl. resolution and ground area) |
+| `compare_fair_z23/label_checks_summary.csv`, `label_checks_per_chip.csv` | Label-quality checks per group and per chip (section 4.3.1) |
 | `compare_fair_z23/resolution.csv` | Ground resolution, chip width and area, and total area per group (section 1.1) |
 | `compare_fair_z23/ks_pairs_combined.csv`, `ks_matrices_combined.txt` | Cross-dataset KS tests (all, seagrass and background pixels) |
 | `compare_fair_z23/per_chip_combined.csv` | Per-chip statistics for both datasets |
@@ -310,6 +339,7 @@ The datasets are not in git. Download SeagrassMapper from Hugging Face ([Coastal
 python -I scripts/analyze_sm.py <SeagrassMapper_dir> .
 python -I scripts/compare_fair_sm.py <fair_v2_z23_dir> <SeagrassMapper_dir> per_chip.csv compare_fair_z23
 python -I scripts/plot_hist.py compare_fair_z23/histograms.npz compare_fair_z23/histograms_fair_vs_sm.png
+python -I scripts/label_checks.py <fair_v2_z23_dir> <SeagrassMapper_dir> compare_fair_z23
 python -I scripts/site_histograms.py <SeagrassMapper_dir> per_chip.csv compare_fair_z23/histograms_sites.npz
 python -I scripts/plot_hist_groups.py compare_fair_z23/histograms_by_split.png compare_fair_z23/ks_by_split_vs_fair_train.csv "Per-band histograms by split" compare_fair_z23/histograms.npz fair_train="fAIr train" fair_val="fAIr val" fair_test="fAIr test" sm_drone_train="SM drone train" sm_drone_val="SM drone val" sm_air_horsens="SM aerial Horsens" sm_air_skive="SM aerial Skive" sm_air_lovns="SM aerial Lovns"
 python -I scripts/plot_hist_groups.py compare_fair_z23/histograms_by_site.png compare_fair_z23/ks_by_site_vs_fair_train.csv "Per-band histograms by site (SeagrassMapper drone train + val)" compare_fair_z23/histograms.npz,compare_fair_z23/histograms_sites.npz fair_train="fAIr z23 (Timor-Leste)" site_S1_horsens_htr="Horsens (htr)" site_S1_horsens_num="Horsens (numbered)" site_S3_nissum="Nissum" site_S2_lovns_or_test="Lovns" site_S4_nykobing_mors="Mors" site_SX_south="South" site_SX_ns_south="NS south"
