@@ -1,0 +1,99 @@
+
+== KS D pixel_all_R
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.116      0.048           0.544         0.611           1.000         0.964         1.000
+fair_val             0.116     0.000      0.077           0.498         0.574           1.000         0.961         1.000
+fair_test            0.048     0.077      0.000           0.516         0.584           1.000         0.956         1.000
+sm_drone_train       0.544     0.498      0.516           0.000         0.078           0.856         0.590         0.841
+sm_drone_val         0.611     0.574      0.584           0.078         0.000           0.920         0.641         0.908
+sm_air_horsens       1.000     1.000      1.000           0.856         0.920           0.000         0.361         0.338
+sm_air_skive         0.964     0.961      0.956           0.590         0.641           0.361         0.000         0.334
+sm_air_lovns         1.000     1.000      1.000           0.841         0.908           0.338         0.334         0.000
+
+== KS D pixel_all_G
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.123      0.058           0.282         0.287           0.999         0.960         1.000
+fair_val             0.123     0.000      0.078           0.247         0.245           0.999         0.957         1.000
+fair_test            0.058     0.078      0.000           0.255         0.259           0.999         0.949         1.000
+sm_drone_train       0.282     0.247      0.255           0.000         0.030           0.925         0.755         0.950
+sm_drone_val         0.287     0.245      0.259           0.030         0.000           0.923         0.759         0.949
+sm_air_horsens       0.999     0.999      0.999           0.925         0.923           0.000         0.363         0.573
+sm_air_skive         0.960     0.957      0.949           0.755         0.759           0.363         0.000         0.434
+sm_air_lovns         1.000     1.000      1.000           0.950         0.949           0.573         0.434         0.000
+
+== KS D pixel_all_B
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.136      0.061           0.760         0.749           0.999         0.958         1.000
+fair_val             0.136     0.000      0.090           0.726         0.723           0.999         0.953         1.000
+fair_test            0.061     0.090      0.000           0.734         0.723           0.998         0.944         1.000
+sm_drone_train       0.760     0.726      0.734           0.000         0.054           0.838         0.433         0.965
+sm_drone_val         0.749     0.723      0.723           0.054         0.000           0.791         0.410         0.962
+sm_air_horsens       0.999     0.999      0.998           0.838         0.791           0.000         0.449         0.988
+sm_air_skive         0.958     0.953      0.944           0.433         0.410           0.449         0.000         0.963
+sm_air_lovns         1.000     1.000      1.000           0.965         0.962           0.988         0.963         0.000
+
+== KS D pixel_seagrass_R
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.124      0.074           0.842         0.830           1.000         1.000         1.000
+fair_val             0.124     0.000      0.071           0.815         0.805           1.000         1.000         1.000
+fair_test            0.074     0.071      0.000           0.806         0.796           1.000         1.000         1.000
+sm_drone_train       0.842     0.815      0.806           0.000         0.113           0.940         0.803         0.930
+sm_drone_val         0.830     0.805      0.796           0.113         0.000           0.948         0.856         0.939
+sm_air_horsens       1.000     1.000      1.000           0.940         0.948           0.000         0.305         0.396
+sm_air_skive         1.000     1.000      1.000           0.803         0.856           0.305         0.000         0.283
+sm_air_lovns         1.000     1.000      1.000           0.930         0.939           0.396         0.283         0.000
+
+== KS D pixel_seagrass_G
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.130      0.086           0.703         0.623           1.000         1.000         1.000
+fair_val             0.130     0.000      0.071           0.662         0.555           1.000         1.000         1.000
+fair_test            0.086     0.071      0.000           0.663         0.581           1.000         0.999         1.000
+sm_drone_train       0.703     0.662      0.663           0.000         0.120           0.937         0.824         0.958
+sm_drone_val         0.623     0.555      0.581           0.120         0.000           0.938         0.839         0.954
+sm_air_horsens       1.000     1.000      1.000           0.937         0.938           0.000         0.357         0.856
+sm_air_skive         1.000     1.000      0.999           0.824         0.839           0.357         0.000         0.822
+sm_air_lovns         1.000     1.000      1.000           0.958         0.954           0.856         0.822         0.000
+
+== KS D pixel_seagrass_B
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.146      0.090           0.849         0.846           0.999         0.999         1.000
+fair_val             0.146     0.000      0.083           0.827         0.825           0.999         0.999         1.000
+fair_test            0.090     0.083      0.000           0.815         0.812           0.999         0.998         1.000
+sm_drone_train       0.849     0.827      0.815           0.000         0.110           0.801         0.590         0.948
+sm_drone_val         0.846     0.825      0.812           0.110         0.000           0.853         0.684         0.954
+sm_air_horsens       0.999     0.999      0.999           0.801         0.853           0.000         0.648         0.995
+sm_air_skive         0.999     0.999      0.998           0.590         0.684           0.648         0.000         0.997
+sm_air_lovns         1.000     1.000      1.000           0.948         0.954           0.995         0.997         0.000
+
+== KS D pixel_background_R
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.089      0.027           0.510         0.570           1.000         0.963         1.000
+fair_val             0.089     0.000      0.084           0.440         0.515           1.000         0.957         1.000
+fair_test            0.027     0.084      0.000           0.505         0.566           1.000         0.961         1.000
+sm_drone_train       0.510     0.440      0.505           0.000         0.091           0.883         0.638         0.869
+sm_drone_val         0.570     0.515      0.566           0.091         0.000           0.947         0.619         0.926
+sm_air_horsens       1.000     1.000      1.000           0.883         0.947           0.000         0.477         0.289
+sm_air_skive         0.963     0.957      0.961           0.638         0.619           0.477         0.000         0.409
+sm_air_lovns         1.000     1.000      1.000           0.869         0.926           0.289         0.409         0.000
+
+== KS D pixel_background_G
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.093      0.022           0.186         0.186           0.999         0.963         1.000
+fair_val             0.093     0.000      0.084           0.141         0.142           0.999         0.954         1.000
+fair_test            0.022     0.084      0.000           0.180         0.180           0.999         0.959         1.000
+sm_drone_train       0.186     0.141      0.180           0.000         0.031           0.972         0.861         0.982
+sm_drone_val         0.186     0.142      0.180           0.031         0.000           0.970         0.846         0.980
+sm_air_horsens       0.999     0.999      0.999           0.972         0.970           0.000         0.479         0.123
+sm_air_skive         0.963     0.954      0.959           0.861         0.846           0.479         0.000         0.538
+sm_air_lovns         1.000     1.000      1.000           0.982         0.980           0.123         0.538         0.000
+
+== KS D pixel_background_B
+                fair_train  fair_val  fair_test  sm_drone_train  sm_drone_val  sm_air_horsens  sm_air_skive  sm_air_lovns
+fair_train           0.000     0.105      0.017           0.759         0.730           0.999         0.961         1.000
+fair_val             0.105     0.000      0.095           0.714         0.697           0.999         0.950         1.000
+fair_test            0.017     0.095      0.000           0.752         0.722           0.999         0.954         1.000
+sm_drone_train       0.759     0.714      0.752           0.000         0.107           0.891         0.419         0.981
+sm_drone_val         0.730     0.697      0.722           0.107         0.000           0.797         0.377         0.971
+sm_air_horsens       0.999     0.999      0.999           0.891         0.797           0.000         0.560         0.986
+sm_air_skive         0.961     0.950      0.954           0.419         0.377           0.560         0.000         0.929
+sm_air_lovns         1.000     1.000      1.000           0.981         0.971           0.986         0.929         0.000

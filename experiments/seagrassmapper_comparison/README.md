@@ -1,0 +1,251 @@
+# SeagrassMapper vs fAIr z23: data distribution and comparison
+
+This folder holds the distribution analysis of **SeagrassMapper** ([CoastalEcology/SeagrassMapper](https://huggingface.co/datasets/CoastalEcology/SeagrassMapper); Pawar et al. 2025, *Remote Sensing* 17:2518) and its comparison with **fAIr z23**, the Timor-Leste seagrass dataset.
+
+The plan is to train on SeagrassMapper (drone data) first, then fine-tune on fAIr z23. The two datasets are not mixed in one training run.
+
+**Main finding:** SeagrassMapper is mostly background (25.8% seagrass pixels, 51% empty chips), while fAIr z23 is mostly seagrass (60%, almost no empty chips). The two also differ strongly in colour, scale and habitat. Only the drone part of SeagrassMapper overlaps with fAIr at all; the aerial sites do not overlap (pixel KS D ≈ 1.0).
+
+---
+
+## 1. Datasets at a glance
+
+| | SeagrassMapper drone | SeagrassMapper aerial | fAIr z23 |
+| --- | --- | --- | --- |
+| Location | Denmark (Limfjord, Horsens Fjord) | Denmark | Timor-Leste (around 125.69°E, 8.53°S) |
+| Habitat | temperate eelgrass, turbid green water | temperate eelgrass | tropical seagrass, clear water |
+| Chip size | 512×512 PNG | 512×512 PNG | 256×256 GeoTIFF (`OAM-x-y-23.tif`) |
+| Ground resolution | about 3 cm/px | about 12.5 cm/px | 1.85 cm/px |
+| Ground width of one chip | about 15 m | about 64 m | about 4.7 m |
+| Labels | PNG masks (mixed 8-bit and 16-bit) | PNG masks | GeoJSON polygons (`seamark:type=seagrass`) |
+| Chips | 2,813 train / 554 val / 45 test | Horsens 45 / Skive 169 / Lovns 20 | 2,217 train / 363 val / 409 test |
+
+**Equivalent zoom levels:**
+- **Drone (3 cm/px):** about z21.5 in Denmark, the same detail as fAIr **z22**.
+- **Aerial (12.5 cm/px):** about z19.4 in Denmark, the same detail as fAIr **z20**.
+- **Matching fAIr z23 (4.7 m per chip):** crop about 157 px from a drone chip and resize it to 256, a 1.6× upsample.
+
+---
+
+## 2. SeagrassMapper distribution
+
+### 2.1 By split
+
+Coverage bins count chips by the fraction of seagrass pixels in each chip.
+
+| Split | Chips | Seagrass pixels | Empty chips | Median chip coverage | 0–1% | 1–10% | 10–50% | 50–90% | 90–<100% | 100% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Drone train | 2,813 | 25.8% | 1,423 (51%) | 0.0% | 58 | 230 | 416 | 262 | 150 | 274 |
+| Drone val | 554 | 29.5% | 261 (47%) | 1.8% | 6 | 47 | 84 | 60 | 37 | 59 |
+| Aerial Horsens (= drone test) | 45 | 20.6% | 12 (27%) | 3.3% | 2 | 11 | 15 | 2 | 2 | 1 |
+| Aerial Skive Fjord | 169 | 25.3% | 68 (40%) | 13.3% | 2 | 12 | 50 | 30 | 6 | 1 |
+| Aerial Lovns | 20 | 63.3% | 0 | 64.3% | 1 | 1 | 5 | 6 | 5 | 2 |
+
+### 2.2 By site (drone train + val)
+
+The site is inferred from filename patterns; the counts match the paper's Table 3. Mean chip coverage is the average of the per-chip seagrass fractions.
+
+| Site | Filename pattern | Train | Val | Total | Empty chips | Mean chip coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+| Horsens (htr) | `htr` | 808 | 0 | 808 | 587 (73%) | 14.7% |
+| Horsens (numbered) | `<n>_<n>` | 716 | 232 | 948 | 748 (79%) | 10.2% |
+| Nissum | `m_reproj` | 529 | 132 | 661 | 181 (27%) | 17.1% |
+| Lovns | `<n>` | 204 | 52 | 256 | 16 (6%) | 65.8% |
+| Mors | `<n>m_Clip<n>` | 118 | 30 | 148 | 9 (6%) | 58.4% |
+| South (undocumented) | `_south_` | 222 | 62 | 284 | 88 (31%) | 51.6% |
+| NS south (undocumented) | `ns_south` | 216 | 46 | 262 | 55 (21%) | 60.8% |
+
+What stands out:
+- **Horsens dominates and is mostly empty.** It supplies 1,756 chips, 76% of which are empty.
+- **The `south` validation chips look wrong.** All 62 of them are empty, while the 222 `south` training chips average 66% coverage.
+
+### 2.3 Colour and texture per group
+
+Values are on a 0–255 scale.
+- **Mean:** the pixel mean per band.
+- **Spread:** the within-chip standard deviation per band, averaged over chips.
+- **Contrast:** the paper's Eq. 1, (max − min)/(max + min), taken as the per-chip median.
+- **Sharpness:** the mean absolute horizontal gradient.
+
+| Group | R / G / B mean (all pixels) | R / G / B mean (seagrass pixels) | R / G / B spread (std) | Brightness | Red contrast | Sharpness |
+| --- | --- | --- | --- | --- | --- | --- |
+| Drone train | 114 / 138 / 113 | 93 / 110 / 104 | 16.0 / 16.1 / 11.5 | 122 | 0.64 | 3.80 |
+| Drone val | 114 / 137 / 113 | 97 / 114 / 107 | 15.7 / 15.7 / 11.1 | 121 | 0.60 | 3.71 |
+| Aerial Horsens | 54 / 74 / 85 | 44 / 65 / 81 | 4.8 / 4.3 / 3.0 | 71 | 0.56 | 0.36 |
+| Aerial Skive | 59 / 80 / 95 | 45 / 69 / 89 | 10.8 / 7.6 / 5.5 | 78 | 0.74 | 0.56 |
+| Aerial Lovns | 49 / 62 / 66 | 41 / 55 / 63 | 6.1 / 6.2 / 2.5 | 59 | 0.42 | 0.31 |
+
+### 2.4 Drone-to-aerial domain gap (pixel KS D, drone train vs each target)
+
+D is the largest gap between the two pixel-value distributions: 0 means identical, 1 means no overlap.
+
+| Target | R | G | B |
+| --- | --- | --- | --- |
+| Horsens | 0.86 | 0.92 | 0.84 |
+| Skive Fjord | 0.59 | 0.76 | 0.43 |
+| Lovns | 0.84 | 0.95 | 0.97 |
+
+### 2.5 Data problems to fix before training
+
+1. **The test set is a duplicate.** `source_data/test` is byte-identical to `target_data/horsens`.
+2. **Validation overlaps training.** 40 of the 58 val parent images (`_1..4` quarters) also have quarters in train. Re-split by parent image.
+3. **`all_sites` is redundant.** It is exactly horsens + skive_fjord + lovns_b.
+4. **546 chips are undocumented.** The `south` and `ns_south` chips are not in the paper.
+5. **Mask formats are mixed.** 1,040 masks are 16-bit (`I;16`); always binarise with `mask > 0`.
+6. **Labels are coarse.** Patches under about 1 m were dropped.
+7. **Classes are imbalanced.** 51% of training chips are empty.
+
+---
+
+## 3. fAIr z23 distribution
+
+| Split | Chips | Seagrass pixels | Empty chips | Median chip coverage | 0–1% | 1–10% | 10–50% | 50–90% | 90–<100% | 100% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Train | 2,217 | 60.4% | 4 | 64.6% | 11 | 46 | 637 | 1,345 | 172 | 2 |
+| Validation | 363 | 63.3% | 0 | 66.1% | 1 | 2 | 105 | 199 | 54 | 2 |
+| Test | 409 | 61.3% | 1 | 65.4% | 0 | 0 | 142 | 228 | 38 | 0 |
+
+| Split | R / G / B mean (all pixels) | R / G / B mean (seagrass pixels) | R / G / B spread (std) | Brightness | Red contrast | Sharpness | Seagrass vs background KS D (R / G / B) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Train | 144 / 144 / 144 | 139 / 140 / 141 | 9.8 / 9.5 / 7.4 | 144 | 0.30 | 1.70 | 0.35 / 0.33 / 0.23 |
+| Validation | 141 / 141 / 141 | 137 / 137 / 139 | 11.1 / 10.6 / 8.2 | 141 | 0.32 | 2.00 | 0.35 / 0.34 / 0.25 |
+| Test | 143 / 143 / 142 | 137 / 138 / 139 | 11.0 / 10.6 / 8.3 | 142 | 0.32 | 1.82 | 0.42 / 0.41 / 0.31 |
+
+What stands out:
+- **The imagery is nearly grey and low-contrast.** All three channels average about 144, and seagrass is only about 10 levels darker than background. Seagrass vs background separability is weak (D 0.23–0.35).
+- **The splits are clean.** fAIr uses spatial blocks with a buffer: 0 tiles are shared between splits, and 0 val/test tiles touch a training tile.
+- **The splits match each other.** Pixel KS D between train and test is only 0.05–0.06.
+- **Some labels are uncertain.** 70 label features carry notes such as "unsure" or "please validate" (41 in train, 24 in val, 5 in test).
+
+---
+
+## 4. SeagrassMapper vs fAIr z23
+
+### 4.1 Pixel KS D vs fAIr train
+
+| SeagrassMapper group | All pixels R / G / B | Seagrass pixels R / G / B | Chip coverage D | Brightness D | Sharpness D |
+| --- | --- | --- | --- | --- | --- |
+| Drone train | 0.54 / 0.28 / 0.76 | 0.84 / 0.70 / 0.85 | 0.60 | 0.66 | 0.58 |
+| Drone val | 0.61 / 0.29 / 0.75 | 0.83 / 0.62 / 0.85 | 0.56 | 0.70 | 0.60 |
+| Aerial Horsens | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.66 | 1.00 | 0.98 |
+| Aerial Skive | 0.96 / 0.96 / 0.96 | 1.00 / 1.00 / 1.00 | 0.50 | 0.98 | 0.89 |
+| Aerial Lovns | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.34 | 1.00 | 1.00 |
+
+For reference, the gaps inside fAIr itself are much smaller: train vs val pixel D is 0.12–0.14, and train vs test is 0.05–0.06.
+
+### 4.2 Per-band histograms
+
+Each panel shows the share of pixels at each value (0–255) for one band (rows) and one pixel class (columns). The curves are exact full-dataset histograms, and the KS D in each panel is computed from them.
+
+![Per-band histograms, fAIr z23 train vs SeagrassMapper drone train](compare_fair_z23/histograms_fair_vs_sm.png)
+
+What the histograms show:
+- **fAIr is a narrow grey peak.** All three bands peak at about 140–145 with a narrow spread (std about 7–10).
+- **SeagrassMapper is wide and green-shifted.** Red and blue sit lower than green, and the spread is about 1.6× wider (std about 11–16).
+- **Seagrass looks different in each dataset.** In SeagrassMapper it is clearly darker than background, especially in red (93 vs 122). In fAIr it is only about 6–11 levels darker (red 139 vs 151). So the cue a SeagrassMapper model learns (dark patches) is much weaker in fAIr.
+- **Background is closest in green** (KS D 0.19), while red (0.51) and blue (0.76) background still differ strongly.
+
+### 4.3 Label definitions and formats
+
+| Aspect | SeagrassMapper | fAIr z23 |
+| --- | --- | --- |
+| Class | eelgrass (*Zostera marina*) vs sand/background | seagrass vs background |
+| What counts as positive | eelgrass presence, annotated as meadows and patches | areas tagged `seamark:type=seagrass` (`area=yes`) |
+| How labels were made | manual vector annotation in QGIS 3.10 following a fixed protocol (paper, Appendix A); in situ points overlaid where available | manually digitised polygons on OpenAerialMap imagery (fAIr) |
+| Annotation scale | fixed at 1:125 map scale, 100% zoom, set for the 12.5 cm orthophotos and used for drone images too | not documented |
+| Minimum patch size | eelgrass and sand patches under 1 m diameter are excluded | none stated; polygons trace small patches |
+| Detail compared with pixel size | coarse for 3 cm drone pixels (about 33 px minimum patch) | fine relative to 1.85 cm pixels |
+| Holes (sand inside a meadow) | sand patches of 1 m or more are labelled 0 | no polygon holes in any split (0 of 13,431 features) |
+| Geometry | vectors rasterised to masks in UTM | 13,431 features: Polygon (13,355) and MultiPolygon (76), WGS84 |
+| File format | one single-channel PNG mask per chip, 512×512 | one GeoJSON per split, `labels/labels.geojson`; masks must be rasterised onto each `OAM-x-y-23` tile |
+| Mask encoding | values 0/1 in every file; of the 3,601 unique masks, 2,561 are 8-bit `L` and 1,040 are 16-bit `I;16` (808 drone train, 232 drone val) | rasterised as 0/1 in this analysis |
+| Uncertain labels | none flagged | 70 features with notes: "please validate if seagrass or not" (40), "check if seagrass" (16), "unsure" (14) |
+| Image–label pairing | the image and the cropped mask share a filename | tile x/y/z from the filename, located against polygons in Web-Mercator |
+| Image derivation | original drone or orthophoto crops | z24 tiles stitched 2×2 and averaged down to 256×256 with `cv2.INTER_AREA` |
+
+What this means for training on one and fine-tuning on the other:
+- **The label granularity differs.** SeagrassMapper labels ignore patches under 1 m, but fAIr outlines small patches. A model pretrained on SeagrassMapper will tend to produce smoother, blob-like masks that fine-tuning must sharpen.
+- **fAIr masks need rasterising.** Rasterise them exactly as at fAIr training time, so pretraining and fine-tuning both see 0/1 masks at 256×256.
+- **Always binarise with `mask > 0`.** Some SeagrassMapper masks are 16-bit.
+- **Consider handling the 70 uncertain fAIr labels separately**, for example by excluding or down-weighting them, or by reporting scores without them.
+
+### 4.4 Side-by-side summary
+
+| Aspect | SeagrassMapper drone | fAIr z23 |
+| --- | --- | --- |
+| Seagrass pixels | 25.8% | 60.4% |
+| Empty chips | 51% | 0.2% (5 of 2,989) |
+| Colour | green-dominant (G about 138, R/B about 114) | grey (about 144 on all channels) |
+| Red contrast (median) | 0.64 | 0.30 |
+| Sharpness | 3.80 | 1.70 |
+| Seagrass vs background D | 0.45 / 0.61 / 0.27 | 0.35 / 0.33 / 0.23 |
+| Resolution / chip width | about 3 cm/px, about 15 m | 1.85 cm/px, about 4.7 m |
+| Habitat | temperate eelgrass | tropical seagrass |
+
+### 4.5 What this means for training on SeagrassMapper and fine-tuning on fAIr z23
+
+- **Use only the drone chips.** The aerial sites do not overlap with fAIr at all (D ≈ 1.0).
+- **Clean SeagrassMapper first** (section 2.5).
+- **Optionally move SeagrassMapper closer to z23 during pretraining.** This does not use any fAIr images:
+  - crop about 157 px and resize to 256, or use scale augmentation;
+  - add strong colour augmentation.
+- **Fine-tune on fAIr carefully:**
+  - use a lower learning rate, and optionally freeze the encoder for the first epochs;
+  - choose checkpoints on fAIr validation only.
+- **Compare against the fAIr-only baseline** (UPerNet ImageNet: test F1 0.845, IoU 0.732, precision 0.77, recall 0.94):
+  - use the same architecture, threshold selection on validation and pooled-pixel metrics;
+  - run 2–3 random seeds.
+- **The fAIr test set cannot show fewer false positives.** It has only one empty chip, so any gain from SeagrassMapper's empty chips will barely appear in the scores.
+
+---
+
+## 5. Method
+
+- **Pixel KS D is computed exactly** from full 256-bin histograms per channel, as D = max |CDF₁ − CDF₂|. Chip-level KS uses `scipy.stats.ks_2samp`.
+- **fAIr masks** come from rasterising all GeoJSON polygons onto each OAM tile in Web-Mercator pixel coordinates at z23, with polygon holes filled as background.
+- **SeagrassMapper masks** are read as `mask > 0`, which handles the mixed 8-bit and 16-bit files.
+- **Ground resolution** follows 156543.03 × cos(latitude) / 2^zoom metres per pixel.
+
+## 6. Files
+
+| Path | Contents |
+| --- | --- |
+| `scripts/analyze_sm.py` | SeagrassMapper distribution analysis (per chip, per group, KS tests, chip grids) |
+| `scripts/compare_fair_sm.py` | fAIr z23 vs SeagrassMapper comparison (rasterises fAIr labels, exact histograms, KS tests, split checks) |
+| `scripts/plot_hist.py` | Per-band histogram figure |
+| `per_chip.csv` | Per-chip SeagrassMapper statistics |
+| `summary.json`, `ks_matrices.txt`, `ks_pairs.csv` | SeagrassMapper group summaries and KS tests |
+| `chips_*.png`, `chips_fam_*.png` | Sample chips per split and per site |
+| `compare_fair_z23/summary_combined.csv` | Group summaries for both datasets |
+| `compare_fair_z23/ks_pairs_combined.csv`, `ks_matrices_combined.txt` | Cross-dataset KS tests |
+| `compare_fair_z23/per_chip_combined.csv` | Per-chip statistics for both datasets |
+| `compare_fair_z23/histograms.npz` | Exact pixel histograms (all, seagrass, background) |
+| `compare_fair_z23/histograms_fair_vs_sm.png` | Per-band histogram figure (section 4.2) |
+| `compare_fair_z23/fair_geo.json`, `fair_split_map.png` | fAIr split geography and overlap check |
+| `compare_fair_z23/chips_fair_*.png` | fAIr sample chips with masks |
+
+### Reproducing the results
+
+The datasets are not in git. Download SeagrassMapper from Hugging Face ([CoastalEcology/SeagrassMapper](https://huggingface.co/datasets/CoastalEcology/SeagrassMapper)). Build fAIr z23 with `data_prep/mosaic_zoom.py`. Then run, from this folder:
+
+```bash
+python -I scripts/analyze_sm.py <SeagrassMapper_dir> .
+python -I scripts/compare_fair_sm.py <fair_v2_z23_dir> <SeagrassMapper_dir> per_chip.csv compare_fair_z23
+python -I scripts/plot_hist.py compare_fair_z23/histograms.npz compare_fair_z23/histograms_fair_vs_sm.png
+```
+
+Requirements: numpy, pandas, scipy, pillow, matplotlib.
+
+### Sample chips
+
+SeagrassMapper drone train:
+
+![SeagrassMapper drone train](chips_src_train.png)
+
+fAIr z23 train:
+
+![fAIr z23 train](compare_fair_z23/chips_fair_train.png)
+
+fAIr split map (blue = train, orange = val, red = test):
+
+![fAIr split map](compare_fair_z23/fair_split_map.png)

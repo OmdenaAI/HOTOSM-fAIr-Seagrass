@@ -1,0 +1,57 @@
+{
+ "fair_test": {
+  "tx": [
+   7123160,
+   7123231
+  ],
+  "ty": [
+   4393816,
+   4393874
+  ]
+ },
+ "fair_train": {
+  "tx": [
+   7123157,
+   7123241
+  ],
+  "ty": [
+   4393806,
+   4393875
+  ]
+ },
+ "fair_val": {
+  "tx": [
+   7123157,
+   7123241
+  ],
+  "ty": [
+   4393808,
+   4393874
+  ]
+ },
+ "label_spill": {
+  "fair_test": {
+   "chips_union_gt_own": 0,
+   "mean_union": 0.6127544300480402,
+   "mean_own": 0.6127544300480402
+  },
+  "fair_train": {
+   "chips_union_gt_own": 0,
+   "mean_union": 0.6038138562083298,
+   "mean_own": 0.6038138562083298
+  },
+  "fair_val": {
+   "chips_union_gt_own": 0,
+   "mean_union": 0.6326350692875129,
+   "mean_own": 0.6326350692875129
+  }
+ },
+ "tile_overlap": {
+  "fair_test&fair_train": 0,
+  "fair_test&fair_val": 0,
+  "fair_train&fair_val": 0
+ },
+ "fair_val_touching_train": 0,
+ "fair_test_touching_train": 0,
+ "n_label_polys": 13518
+}
