@@ -24,6 +24,7 @@ pooled chips ──(2) split_blocks.py──▶ fair_v2/  (train / validation / 
 | `split_blocks.py` | Makes the train / validation / test split (or reproduces a saved one) and writes it in the fAIr layout |
 | `mosaic_zoom.py` | Builds zoom-23 or zoom-22 datasets from the zoom-24 one |
 | `check_dataset.py` | Checks a dataset: names, zoom, size, georeference, split leakage, labels |
+| `prepare_seagrassmapper.py` | Turns SeagrassMapper (drone part) into a fAIr-layout pretraining set at the fAIr resolution (section 7) |
 | `fair_v2/splits.json` | The split the experiments use: every z24 chip name → `train` / `validation` / `test` / `buffer` |
 | `fair_v2/manifest.json` | How that split was made and its counts per split and per project |
 | `fair_v2/split_map.png` | Map of the split (made before project 55909 was removed, see below) |
@@ -296,6 +297,52 @@ transform. `postprocess.py` orients the rings the GeoJSON way and writes one `Fe
 
 Pick the threshold on **validation** (`scripts/evaluate.py` sweeps 0.1–0.9), then apply the same value to test.
 Don't tune on test.
+
+## 7. SeagrassMapper pretraining set (`prepare_seagrassmapper.py`)
+
+The plan is to pretrain on [SeagrassMapper](https://huggingface.co/datasets/CoastalEcology/SeagrassMapper) and then fine-tune on `fair_v2_z23`. The datasets are not mixed; the reasons are in `experiments/seagrassmapper_comparison/README.md`. This script writes SeagrassMapper in the **fAIr layout, already at the fAIr resolution**, so `ss_hot` trains on it with no code change and `chip_scale` is 1.0.
+
+What it does:
+1. **Keeps the drone chips only.** These are `source_data/images/{train,val}`, 3,367 chips at about 3 cm/px. It drops `source_data/test` (a byte copy of the aerial Horsens set) and the aerial sites, which don't overlap with fAIr at all.
+2. **Binarises masks** with `mask > 0` (1,040 of them are 16-bit) and drops byte-identical images (none were found).
+3. **Re-splits train and validation by parent group, per site**, holding out 15% of each site:
+   - The `<name>_<1-4>` quarters of one image stay together. The original split had 40 of its 58 val parents leaking into train.
+   - Other files are grouped in blocks of 10 consecutive numbers, as a precaution.
+   - Result: 603 groups, 0 of them in both splits.
+4. **Resamples to the fAIr resolution and tiles.** At z23, each chip goes from 3 cm to 1.8455 cm (×1.63, 512 → 832 px) and is cut into 3 × 3 tiles of 256 px. Each tile covers 4.7 m, like a fAIr z23 chip. Images use linear resampling and masks nearest neighbour.
+5. **Writes** GeoTIFF chips, `labels.geojson` polygons (`seamark:type=seagrass`), `tiles.csv` (tile → source file, site, group, window) and `manifest.json`.
+
+**The georeference is synthetic.** SeagrassMapper has none, so each tile gets a made-up `OAM-x-y-z` address:
+- **Same tile row (latitude) as the fAIr data,** so the resolution read from the name is the fAIr one.
+- **Far from the fAIr area,** at 135° W.
+- **One empty tile between source chips,** to keep them apart.
+
+It is not a real location; `tiles.csv` maps every tile back to its source.
+
+**Colour is not changed.** Harmonise it at training time with the `photometric` and `histogram_prob` augmentations, so the stored data stays the real imagery and no fAIr image is used in pretraining.
+
+Result (z23, default options; `manifest.json` has the per-site counts):
+
+| Split | Source chips | Tiles | Empty tiles | Seagrass share | Label features |
+|---|---|---|---|---|---|
+| train | 2,833 | 25,497 | 15,967 (63%) | 25.9% | 11,176 |
+| validation | 534 | 4,806 | 2,961 (62%) | 29.6% | 2,051 |
+
+Checks:
+- **Masks:** the labels redrawn on 200 random tiles match the mask exactly (`mask_check` 1.0).
+- **Loading:** `ss_hot.dataset.scale_pair` loads the tiles at `model_gsd_m = 0.0184` with `chip_scale` 1.0, and the mask share equals `tiles.csv`.
+
+The output is about 3.5 GB, and the run takes about 5 minutes.
+
+```bash
+python data_prep/prepare_seagrassmapper.py <SeagrassMapper_dir> SeagrassMapper_prepared_z23
+# options: --zoom 22|23|24   --drop-sites south ns_south   --empty-keep 0.3   --val-share 0.15   --seed 55
+```
+
+- **`--drop-sites south ns_south`:** removes the two undocumented groups, which are the furthest from fAIr in colour.
+- **`--empty-keep 0.3`:** keeps 30% of the empty train tiles, if 63% empty is too much background.
+
+Then pretrain with `model_gsd_m = 0.0184` and fine-tune on `fair_v2_z23` with the same value.
 
 ## Quick recipe
 
