@@ -11,6 +11,7 @@ U-Net on validation, uses openly licensed weights and already exports to ONNX fo
 |---|---|
 | `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
 | `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
+| `notebooks/pretrain_sm_finetune_z23.ipynb` | Zoom 23: pretrains UPerNet + ConvNeXt V2-Tiny on SeagrassMapper (prepared by `data_prep/prepare_seagrassmapper.py`), fine-tunes it on `fair_v2_z23` and compares it with the fAIr-only z23 baselines (same settings and scoring) |
 | `notebooks/evaluate_seagrass_colab.ipynb` | Scores all three models in one workflow: the ONNX export of each (UPerNet ImageNet, U-Net, UPerNet DINOv3) on the same validation and test chips, threshold chosen on validation, one comparison table |
 | `comparison_all_models.json` | The output of `evaluate_seagrass_colab.ipynb`: the summary table and full threshold sweeps for all three models |
 | `unet_run/history.json`, `dinov3_run/history.json` | Loss, validation IoU and F1 per epoch, and the best epoch |
