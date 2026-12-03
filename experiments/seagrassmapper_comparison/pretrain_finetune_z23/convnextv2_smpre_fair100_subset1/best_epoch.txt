@@ -1,0 +1,1 @@
+epoch 12  val_iou 0.6755

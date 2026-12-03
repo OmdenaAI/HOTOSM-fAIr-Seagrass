@@ -4,7 +4,9 @@ This folder holds the distribution analysis of **SeagrassMapper** ([CoastalEcolo
 
 The plan is to train on SeagrassMapper (drone data) first, then fine-tune on fAIr z23. The two datasets are not mixed in one training run.
 
-**Decision: don't combine the datasets. Use the cleaned SeagrassMapper drone chips for pretraining, then fine-tune on fAIr z23, and keep the result only if it beats the fAIr-only baseline (test F1 0.845).** The aerial SeagrassMapper sites are not used.
+**Decision: don't combine the datasets. Use the cleaned SeagrassMapper drone chips for pretraining, then fine-tune on fAIr z23, and keep the result only if it beats the fAIr-only baseline.** The aerial SeagrassMapper sites are not used.
+
+**Result (section 5): SeagrassMapper pretraining is not adopted.** Fine-tuned on 100 fAIr z23 chips, it lowered test F1 on both subsets tried (−0.003 and −0.014; mean −0.009) and precision (mean −0.023) compared with the same model trained from ImageNet only.
 
 Reasons:
 - **The datasets differ too much to mix in one training set.** Pixel KS D is 0.54 / 0.28 / 0.76 (R/G/B), and 0.70–0.85 for seagrass pixels alone. The scale, habitat and class balance also differ (26% vs 60% seagrass).
@@ -313,21 +315,71 @@ What this means for training on one and fine-tuning on the other:
 - **Fine-tune on fAIr carefully:**
   - use a lower learning rate, and optionally freeze the encoder for the first epochs;
   - choose checkpoints on fAIr validation only.
-- **Compare against the fAIr-only baseline** (UPerNet ImageNet: test F1 0.845, IoU 0.732, precision 0.77, recall 0.94):
+- **Compare against the fAIr-only baseline** (z23 ConvNeXt V2 UPerNet, ImageNet start, all 2,217 chips: test F1 0.856, IoU 0.748, precision 0.79, recall 0.93):
   - use the same architecture, threshold selection on validation and pooled-pixel metrics;
   - run 2–3 random seeds.
 - **The fAIr test set cannot show fewer false positives.** It has only one empty chip, so any gain from SeagrassMapper's empty chips will barely appear in the scores.
 
 ---
 
-## 5. Method
+## 5. Result: pretraining on SeagrassMapper, then fine-tuning on fAIr z23
+
+Run with `experiments/notebooks/pretrain_sm_finetune_z23.ipynb`. Data from `data_prep/prepare_seagrassmapper.py` (drone train/val, cleaned, rescaled to the z23 ground width: 25,497 train tiles, 4,806 val tiles).
+
+**Setup**
+- **Model:** UPerNet + ConvNeXt V2-Tiny (`convnextv2`), the best z23 model, with `model_gsd_m` 0.0184, batch 16 and full precision (fp32, the T4 fails in fp16). Image and mask bit depth is unchanged (8-bit RGB, 0/1 masks).
+- **Stage 1 (pretrain):** ImageNet → all SeagrassMapper drone train tiles. 15 epochs, each a random quarter of the tiles, early stopping on 1,500 SeagrassMapper val tiles. The best was epoch 9 of 13 (stopped early), SeagrassMapper val IoU **0.945**.
+- **Arm A (fAIr only):** ImageNet → 100 fAIr z23 train chips, learning rate 1e-4.
+- **Arm B (pretrained):** stage 1 → the same 100 chips, learning rate 5e-5.
+- **Both arms:**
+  - up to 60 epochs, patience 15, best epoch on the full fAIr val set (363 chips);
+  - threshold chosen on val, scored on the full test set (409 chips) with pooled-pixel metrics.
+- **Subsets:** the 100 chips are stratified by seagrass share (10 bins). Two subsets were drawn (`SUBSET_SEED` 0 and 1); they share only 4 chips. The training seed is 42 throughout.
+
+**Test set (409 chips), threshold chosen on validation**
+
+| Run | Subset | Threshold | Val F1 | Val IoU | Test precision | Test recall | Test F1 | Test IoU |
+|---|---|---|---|---|---|---|---|---|
+| A: ImageNet → 100 chips | 0 | 0.4 | 0.824 | 0.701 | 0.741 | 0.944 | **0.830** | 0.709 |
+| B: SeagrassMapper → 100 chips | 0 | 0.5 | 0.818 | 0.692 | 0.727 | 0.958 | 0.827 | 0.705 |
+| A: ImageNet → 100 chips | 1 | 0.6 | 0.822 | 0.697 | 0.763 | 0.926 | **0.836** | 0.719 |
+| B: SeagrassMapper → 100 chips | 1 | 0.3 | 0.816 | 0.689 | 0.731 | 0.940 | 0.823 | 0.699 |
+| Full-data baseline (2,217 chips, reference) | – | 0.3 | 0.847 | 0.734 | 0.792 | 0.932 | 0.856 | 0.748 |
+
+**Effect of pretraining (B − A)**
+
+| Subset | Δ test precision | Δ test recall | Δ test F1 | Δ test IoU | Δ val F1 |
+|---|---|---|---|---|---|
+| 0 | −0.014 | +0.014 | −0.003 | −0.005 | −0.006 |
+| 1 | −0.032 | +0.014 | −0.014 | −0.020 | −0.006 |
+| **Mean** | **−0.023** | +0.014 | **−0.009** | −0.013 | −0.006 |
+
+As a share of the full-data model's test F1 (0.856): A reaches 97.0% / 97.7%, B 96.6% / 96.1%.
+
+**What the training histories show**
+1. **B is worse on validation and on test, on both subsets.** It fails the rule set in the decision (beat A on both).
+2. **Precision goes down and recall goes up, both times.** The pretrained model over-predicts seagrass on fAIr, a bias learned from SeagrassMapper's dense, darker drone chips (sections 4.1 and 4.4).
+3. **The pretrained start is a poor fit for fAIr.** B's first-epoch training loss is 3.0–3.2 against 1.2 for A, and its val IoU falls to 0.46–0.49 around epochs 4–5 before recovering.
+4. **It does not converge faster.** B's best epoch came later: 23 vs 16 (subset 0), 12 vs 8 (subset 1).
+5. **There is little room to gain.** With 100 chips, A already reaches 97–98% of the full-data model.
+
+**Limits**
+- **Small scale:** only two subsets and one training seed.
+- **A third subset can't change the decision.** After two losses in the same direction, it could at most give a mixed result.
+- **Fewer chips untested:** the 25-chip setting, where pretraining has the most room to help, was not run.
+
+**Decision: don't use SeagrassMapper pretraining for fAIr z23.** Keep the ImageNet-start ConvNeXt V2 model. The likely cause is the domain gap measured in sections 2–4 (colour, seagrass density, habitat), which the pretraining carries into fine-tuning.
+
+---
+
+## 6. Method
 
 - **Pixel KS D is computed exactly** from full 256-bin histograms per channel, as D = max |CDF₁ − CDF₂|. Chip-level KS uses `scipy.stats.ks_2samp`.
 - **fAIr masks** come from rasterising all GeoJSON polygons onto each OAM tile in Web-Mercator pixel coordinates at z23, with polygon holes filled as background.
 - **SeagrassMapper masks** are read as `mask > 0`, which handles the mixed 8-bit and 16-bit files.
 - **Ground resolution** follows 156543.03 × cos(latitude) / 2^zoom metres per pixel.
 
-## 6. Files
+## 7. Files
 
 | Path | Contents |
 | --- | --- |
@@ -352,6 +404,9 @@ What this means for training on one and fine-tuning on the other:
 | `compare_fair_z23/histograms_by_site.png`, `ks_by_site_vs_fair_train.csv` | Per-band histograms and KS D for every drone site (section 4.2) |
 | `compare_fair_z23/fair_geo.json`, `fair_split_map.png` | fAIr split geography and overlap check |
 | `compare_fair_z23/chips_fair_*.png` | fAIr sample chips with masks |
+| `pretrain_finetune_z23/comparison.json` | Scores of every z23 run, including arms A and B (section 5) |
+| `pretrain_finetune_z23/<run>/scores.json`, `history.json`, `best_epoch.txt` | Per-run test/val scores with threshold sweeps, per-epoch training history, best epoch (no weights) |
+| `pretrain_finetune_z23/fair_train_100_subset{0,1}.json` | The 100 fAIr chips used in each subset |
 
 ### Reproducing the results
 
