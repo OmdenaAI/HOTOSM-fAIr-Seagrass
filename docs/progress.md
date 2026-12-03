@@ -154,6 +154,18 @@ bottom.
 - [ ] Next experiments (T2+): epoch choice by validation loss or best-threshold F1; context (zoom-22 resolution);
   drop path 0.3 / `encoder_lr_factor` 0.81 (docs/tuning.md); U-Net control.
 
+### SeagrassMapper as pretraining for fAIr z23 (2026-12-04)
+- [x] Distribution comparison of SeagrassMapper (Pawar et al. 2025) and `fair_v2_z23`: resolution, per-band
+  statistics and histograms (per split and per site), KS tests, class balance, label definitions and measured label
+  uncertainty. Decision: don't mix the datasets; try SeagrassMapper drone chips as pretraining only.
+  `experiments/seagrassmapper_comparison/README.md` sections 1–4.
+- [x] `data_prep/prepare_seagrassmapper.py`: drone train/val, binarised, deduplicated, grouped split per site,
+  rescaled to the z23 ground width, written in the fAIr layout (25,497 train / 4,806 val tiles).
+- [x] `experiments/notebooks/pretrain_sm_finetune_z23.ipynb` (ConvNeXt V2 UPerNet, fp32 on a T4): stage 1 reached
+  SeagrassMapper val IoU 0.945; then 100 fAIr z23 chips from ImageNet (A) vs from stage 1 (B), on 2 chip subsets.
+  B − A test F1 −0.003 / −0.014 (mean −0.009), precision mean −0.023, recall +0.014: **not adopted**.
+  `experiments/seagrassmapper_comparison/README.md` section 5.
+
 ### Design notes
 - The ONNX graph takes fixed 256 px windows with a dynamic batch: the UPerNet pyramid pooling exports only for a
   static size, and its scales are (1, 2, 4, 8) instead of (1, 2, 3, 6) so that they divide the 8 x 8 deepest map.

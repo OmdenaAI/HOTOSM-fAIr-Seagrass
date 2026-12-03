@@ -11,7 +11,7 @@ U-Net on validation, uses openly licensed weights and already exports to ONNX fo
 |---|---|
 | `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
 | `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
-| `notebooks/pretrain_sm_finetune_z23.ipynb` | Zoom 23, small data: picks 100 `fair_v2_z23` train chips (stratified by seagrass share), then trains UPerNet + ConvNeXt V2-Tiny on them twice, from ImageNet (arm A) and after pretraining on SeagrassMapper (`data_prep/prepare_seagrassmapper.py`, arm B); both scored on the full validation and test sets like the z23 baselines, B minus A = the effect of pretraining |
+| `notebooks/pretrain_sm_finetune_z23.ipynb` | Zoom 23, small data: picks 100 `fair_v2_z23` train chips (stratified by seagrass share), then trains UPerNet + ConvNeXt V2-Tiny on them twice, from ImageNet (arm A) and after pretraining on SeagrassMapper (`data_prep/prepare_seagrassmapper.py`, arm B); both scored on the full validation and test sets like the z23 baselines, B minus A = the effect of pretraining. Result: not adopted (see Findings) |
 | `notebooks/evaluate_seagrass_colab.ipynb` | Scores all three models in one workflow: the ONNX export of each (UPerNet ImageNet, U-Net, UPerNet DINOv3) on the same validation and test chips, threshold chosen on validation, one comparison table |
 | `comparison_all_models.json` | The output of `evaluate_seagrass_colab.ipynb`: the summary table and full threshold sweeps for all three models |
 | `unet_run/history.json`, `dinov3_run/history.json` | Loss, validation IoU and F1 per epoch, and the best epoch |
@@ -104,6 +104,10 @@ scored with the same evaluation.
   IoU. Its weights are also under Meta's DINOv3 licence, which would need HOT's review before deployment on fAIr.
 - **False positives:** all models have high recall (0.93–0.96) and lower precision (0.75–0.77): they mark seagrass
   where there is none more often than they miss it. This matches the risk that training tiles are mostly positive.
+- **SeagrassMapper pretraining (zoom 23) did not help:** UPerNet + ConvNeXt V2-Tiny pretrained on SeagrassMapper
+  drone data, then fine-tuned on 100 `fair_v2_z23` chips, scored below the same model from ImageNet on both subsets
+  tried (test F1 −0.003 and −0.014, precision −0.014 and −0.032). Not adopted. Details and scores:
+  `seagrassmapper_comparison/README.md` section 5 and `seagrassmapper_comparison/pretrain_finetune_z23/`.
 - **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 
 ## Practical fixes made during the runs
