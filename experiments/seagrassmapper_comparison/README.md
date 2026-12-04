@@ -123,6 +123,18 @@ D is the largest gap between the two pixel-value distributions: 0 means identica
 6. **Labels are coarse.** Patches under about 1 m were dropped.
 7. **Classes are imbalanced.** 51% of training chips are empty.
 
+**How they are fixed before use.** `data_prep/prepare_seagrassmapper.py` (data_prep README, section 7) builds the cleaned set that was used for pretraining:
+
+| Problem | Fix in the prepare script | Check in its `manifest.json` |
+| --- | --- | --- |
+| 1. Duplicated test set | `source_data/test` is not used; only drone train/val are read | source: `source_data/images/{train,val}` |
+| 2. Val overlaps train | Chips are grouped by parent image (quarters together) and by site block; the split is redrawn per site by group | 603 groups, **0 in both splits** |
+| 3. `all_sites` redundant | Not used (aerial target data is not used at all) | – |
+| 4. Undocumented chips | Kept but labelled as their own sites (`south`, `ns_south`); `--drop-sites` removes them | per-site counts |
+| 5. Mixed mask formats | Every mask is binarised with `mask > 0` before resampling | mask check 1.0 |
+| Exact duplicate images | md5 duplicates are dropped | 0 found |
+| 6. Coarse labels, 7. imbalance | Documented; empty tiles kept on purpose (`--empty-keep` 1.0) for background examples | 15,967 of 25,497 train tiles empty |
+
 ---
 
 ## 3. fAIr z23 distribution
@@ -186,6 +198,35 @@ Pixel KS D is given for all pixels, seagrass pixels and background pixels. These
 For reference, the gaps inside fAIr itself are much smaller:
 - **Train vs val:** pixel D is 0.12–0.14 for all pixels and 0.09–0.11 for background.
 - **Train vs test:** pixel D is 0.05–0.06 for all pixels and 0.02–0.03 for background.
+
+### 4.1.1 KS after aligning the datasets
+
+The gaps above are on the data as downloaded. To check what is left once the datasets are aligned, the same KS D was measured on the SeagrassMapper drone train set at each alignment step (`scripts/ks_aligned.py`, all 25,497 prepared train tiles vs all 2,217 fAIr z23 train chips):
+
+- **Resolution:** the chips as prepared for training by `data_prep/prepare_seagrassmapper.py`, resampled to the fAIr z23 ground resolution (1.85 cm/px) and cut into 256 px tiles.
+- **Colour, histogram match:** each SeagrassMapper channel mapped onto fAIr train's distribution. All-pixel D is then near 0 by construction. What remains for seagrass and background pixels is the gap colour alignment cannot remove.
+- **Colour, per-chip standardise:** each chip's channel minus its mean, divided by its spread. This removes brightness and contrast per chip, as colour augmentation and normalisation do in training.
+
+| Alignment | All pixels R / G / B | Seagrass pixels R / G / B | Background pixels R / G / B |
+| --- | --- | --- | --- |
+| Raw (as downloaded) | 0.54 / 0.28 / 0.76 | 0.84 / 0.70 / 0.85 | 0.51 / 0.19 / 0.76 |
+| Resolution | 0.55 / 0.28 / 0.76 | 0.84 / 0.69 / 0.86 | 0.51 / 0.19 / 0.75 |
+| Resolution + histogram match | 0.01 / 0.01 / 0.02 | **0.19 / 0.33 / 0.11** | 0.11 / 0.10 / 0.09 |
+| Resolution + per-chip standardise | 0.07 / 0.07 / 0.05 | 0.08 / 0.07 / 0.05 | 0.14 / 0.14 / 0.12 |
+
+![Seagrass and background histograms after alignment](compare_fair_z23/histograms_aligned.png)
+
+The spikes in the matched curves come from mapping 256 values onto 256 values; the KS D above is exact.
+
+For scale, fAIr's own train vs val gap is 0.12–0.14 for all pixels and 0.09–0.11 for background (section 4.1).
+
+What this shows:
+- **Resolution alignment does not change the colour gap** (D moves by at most 0.02). Rescaling fixes object size and texture scale, not colour.
+- **Colour alignment closes most of the gap.** After either colour step, the background gap (0.09–0.14) is about the size of fAIr's own train vs val gap.
+- **A seagrass-specific gap remains after histogram matching** (G 0.33, R 0.19). Matched to fAIr's overall colours, SeagrassMapper seagrass still sits differently against its background than fAIr seagrass does. Global colour alignment cannot remove this, and it matches the over-prediction seen when pretraining on SeagrassMapper (section 5).
+- **Per site after alignment** (`ks_aligned_vs_fair_train.csv`, each site matched on its own):
+  - Mors is closest: seagrass ≤ 0.11 and background ≤ 0.14 with either colour step.
+  - Nissum and Horsens are furthest for seagrass after histogram matching: 0.37–0.58 (Nissum) and 0.20–0.48 (Horsens).
 
 ### 4.2 Per-band histograms
 
@@ -402,6 +443,9 @@ As a share of the full-data model's test F1 (0.856): A reaches 97.0% / 97.7%, B 
 | `compare_fair_z23/histograms_by_split.png`, `ks_by_split_vs_fair_train.csv` | Per-band histograms and KS D for every split (section 4.2) |
 | `compare_fair_z23/histograms_sites.npz` | Exact per-band histograms per SeagrassMapper drone site |
 | `compare_fair_z23/histograms_by_site.png`, `ks_by_site_vs_fair_train.csv` | Per-band histograms and KS D for every drone site (section 4.2) |
+| `scripts/ks_aligned.py` | KS D vs fAIr train after aligning SeagrassMapper in resolution and colour, overall and per site (section 4.1.1) |
+| `scripts/plot_aligned.py`, `compare_fair_z23/histograms_aligned.png` | Seagrass and background histograms before and after colour alignment (section 4.1.1) |
+| `compare_fair_z23/ks_aligned_vs_fair_train.csv`, `histograms_aligned.npz` | Its results and exact histograms (raw values and per-chip standardised) |
 | `compare_fair_z23/fair_geo.json`, `fair_split_map.png` | fAIr split geography and overlap check |
 | `compare_fair_z23/chips_fair_*.png` | fAIr sample chips with masks |
 | `pretrain_finetune_z23/comparison.json` | Scores of every z23 run, including arms A and B (section 5) |
@@ -420,9 +464,13 @@ python -I scripts/label_checks.py <fair_v2_z23_dir> <SeagrassMapper_dir> compare
 python -I scripts/site_histograms.py <SeagrassMapper_dir> per_chip.csv compare_fair_z23/histograms_sites.npz
 python -I scripts/plot_hist_groups.py compare_fair_z23/histograms_by_split.png compare_fair_z23/ks_by_split_vs_fair_train.csv "Per-band histograms by split" compare_fair_z23/histograms.npz fair_train="fAIr train" fair_val="fAIr val" fair_test="fAIr test" sm_drone_train="SM drone train" sm_drone_val="SM drone val" sm_air_horsens="SM aerial Horsens" sm_air_skive="SM aerial Skive" sm_air_lovns="SM aerial Lovns"
 python -I scripts/plot_hist_groups.py compare_fair_z23/histograms_by_site.png compare_fair_z23/ks_by_site_vs_fair_train.csv "Per-band histograms by site (SeagrassMapper drone train + val)" compare_fair_z23/histograms.npz,compare_fair_z23/histograms_sites.npz fair_train="fAIr z23 (Timor-Leste)" site_S1_horsens_htr="Horsens (htr)" site_S1_horsens_num="Horsens (numbered)" site_S3_nissum="Nissum" site_S2_lovns_or_test="Lovns" site_S4_nykobing_mors="Mors" site_SX_south="South" site_SX_ns_south="NS south"
+python -I scripts/ks_aligned.py <fair_v2_z23_dir> <SeagrassMapper_dir> <SeagrassMapper_prepared_z23_dir> compare_fair_z23/histograms.npz compare_fair_z23
+python -I scripts/plot_aligned.py compare_fair_z23/histograms_aligned.npz compare_fair_z23/histograms_aligned.png
 ```
 
-Requirements: numpy, pandas, scipy, pillow, matplotlib.
+`<SeagrassMapper_prepared_z23_dir>` is the output of `data_prep/prepare_seagrassmapper.py`.
+
+Requirements: numpy, pandas, scipy, pillow, matplotlib; `ks_aligned.py` also needs opencv-python.
 
 ### Sample chips
 

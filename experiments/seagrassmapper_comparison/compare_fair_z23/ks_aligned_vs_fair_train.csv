@@ -1,0 +1,26 @@
+site,level,sm_tiles,all_R,all_G,all_B,seagrass_R,seagrass_G,seagrass_B,background_R,background_G,background_B
+all sites,raw,raw chips,0.544,0.282,0.76,0.842,0.703,0.849,0.51,0.186,0.759
+all sites,resolution,25497,0.546,0.279,0.757,0.839,0.686,0.855,0.508,0.185,0.751
+all sites,colour: histogram match,25497,0.011,0.013,0.024,0.188,0.325,0.113,0.108,0.102,0.09
+all sites,colour: per-chip standardise,25497,0.071,0.071,0.045,0.075,0.071,0.054,0.141,0.14,0.121
+horsens_htr,resolution,6156,0.512,0.275,0.739,0.908,0.611,0.951,0.495,0.202,0.732
+horsens_htr,colour: histogram match,6156,0.01,0.019,0.026,0.292,0.412,0.195,0.149,0.14,0.086
+horsens_htr,colour: per-chip standardise,6156,0.099,0.101,0.075,0.083,0.079,0.057,0.158,0.156,0.128
+horsens_num,resolution,7236,0.404,0.36,0.721,0.919,0.564,0.96,0.405,0.268,0.731
+horsens_num,colour: histogram match,7236,0.012,0.017,0.031,0.417,0.48,0.264,0.168,0.161,0.102
+horsens_num,colour: per-chip standardise,7236,0.115,0.118,0.09,0.05,0.044,0.034,0.162,0.163,0.132
+lovns,resolution,1917,0.675,0.591,0.919,0.89,0.826,0.897,0.448,0.272,0.954
+lovns,colour: histogram match,1917,0.011,0.011,0.025,0.116,0.118,0.174,0.226,0.224,0.25
+lovns,colour: per-chip standardise,1917,0.031,0.029,0.007,0.108,0.106,0.076,0.083,0.088,0.115
+mors,resolution,1116,0.489,0.274,0.685,0.568,0.301,0.704,0.421,0.261,0.668
+mors,colour: histogram match,1116,0.027,0.021,0.036,0.094,0.097,0.099,0.123,0.138,0.132
+mors,colour: per-chip standardise,1116,0.058,0.056,0.036,0.105,0.1,0.076,0.083,0.08,0.064
+nissum,resolution,5031,0.549,0.181,0.726,0.883,0.817,0.852,0.585,0.097,0.74
+nissum,colour: histogram match,5031,0.02,0.019,0.019,0.509,0.575,0.371,0.148,0.136,0.094
+nissum,colour: per-chip standardise,5031,0.036,0.039,0.016,0.187,0.196,0.166,0.128,0.127,0.133
+ns_south,resolution,1935,0.794,0.747,0.797,0.815,0.764,0.793,0.768,0.727,0.81
+ns_south,colour: histogram match,1935,0.02,0.018,0.022,0.178,0.14,0.101,0.241,0.183,0.126
+ns_south,colour: per-chip standardise,1935,0.039,0.035,0.025,0.124,0.119,0.103,0.095,0.101,0.097
+south,resolution,2106,0.901,0.705,0.898,0.948,0.829,0.893,0.879,0.693,0.911
+south,colour: histogram match,2106,0.021,0.02,0.026,0.074,0.134,0.199,0.094,0.067,0.199
+south,colour: per-chip standardise,2106,0.018,0.017,0.017,0.087,0.084,0.068,0.134,0.138,0.136
