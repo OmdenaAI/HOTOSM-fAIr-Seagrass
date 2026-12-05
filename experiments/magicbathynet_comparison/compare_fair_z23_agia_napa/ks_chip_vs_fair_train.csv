@@ -1,0 +1,8 @@
+group,var,vs,D,mbn_median,fair_median
+AN_aerial,bright,fAIr native,0.852,123.474,143.635
+AN_aerial,bright,fAIr @25cm,0.852,123.474,143.638
+AN_aerial,gx_sharp,fAIr native,0.525,4.987,1.654
+AN_aerial,gx_sharp,fAIr @25cm,0.413,4.987,4.216
+AN_aerial,seagrass share (MBN: of labelled points; fAIr: of chip px),fAIr native,0.655,0.081,0.646
+AN_spot6,seagrass share (MBN: of labelled points; fAIr: of chip px),fAIr native,0.655,0.081,0.646
+AN_s2,seagrass share (MBN: of labelled points; fAIr: of chip px),fAIr native,0.655,0.081,0.646

@@ -1,0 +1,7 @@
+area,mod,images,has_gts_file,gts_labelled(>0 annotated px),in_pc_split,pc_train,pc_test,labelled_not_in_split,in_split_but_unlabelled,has_depth_file,depth_with_valid_px,ba_train,ba_test,img_all_zero,img_partly_zero(>1%),size_px,res_m,dtype,crs
+AN,aerial,41,41,35,35,28,7,0,0,40,40,28,7,0,18,720x720,0.25,uint8,EPSG:32636
+AN,spot6,1285,1284,35,35,28,7,0,0,82,82,28,7,0,0,30x30,6.0,uint16,EPSG:32636
+AN,s2,1285,1285,35,35,28,7,0,0,82,82,28,7,0,18,18x18,10.0,uint16,EPSG:32636
+PL,aerial,3314,3314,498,498,398,100,0,0,3314,3154,1575,396,1126,796,720x720,0.25,uint8,EPSG:25834
+PL,spot6,3314,3314,497,497,397,100,0,0,3314,3004,2280,572,0,20,30x30,6.001,uint16,EPSG:25834
+PL,s2,3314,3314,498,498,398,100,0,0,3314,2974,2256,566,0,0,18x18,10.0,uint16,EPSG:25834

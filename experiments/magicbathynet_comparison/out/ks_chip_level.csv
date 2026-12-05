@@ -1,0 +1,211 @@
+comparison,a,b,var,D,p,n_a,n_b
+pc train vs test,AN_aerial_train,AN_aerial_test,sg_of_annotated,0.25,0.842454033893869,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,annotated_frac,0.32142857142857145,0.5556032252116138,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,bright,0.21428571428571427,0.9411846496106786,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,R_mean,0.2857142857142857,0.7050303962215889,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,G_mean,0.21428571428571427,0.9411846496106786,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,B_mean,0.32142857142857145,0.5556032252116138,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,gx_sharp,0.39285714285714285,0.3111686782104894,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,depth_mean,0.25,0.842454033893869,28,7
+pc train vs test,AN_aerial_train,AN_aerial_test,depth_std,0.25,0.842454033893869,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,sg_of_annotated,0.25,0.842454033893869,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,annotated_frac,0.32142857142857145,0.5556032252116138,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,bright,0.21428571428571427,0.9411846496106786,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,R_mean,0.2857142857142857,0.7050303962215889,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,G_mean,0.21428571428571427,0.9411846496106786,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,B_mean,0.32142857142857145,0.5556032252116138,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,gx_sharp,0.39285714285714285,0.3111686782104894,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,depth_mean,0.25,0.842454033893869,28,7
+ba train vs test,AN_aerial_train,AN_aerial_test,depth_std,0.25,0.842454033893869,28,7
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,annotated_frac,1.0,4.448014717591097e-07,35,6
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,bright,0.3523809523809524,0.4384975229006036,35,6
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,R_mean,0.23809523809523808,0.8682333464104968,35,6
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,G_mean,0.2761904761904762,0.7287049071387968,35,6
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,B_mean,0.24761904761904763,0.8328271492584715,35,6
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,gx_sharp,0.6904761904761905,0.006364219457929344,35,6
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,depth_mean,0.2,0.9881825144983039,35,5
+pc labelled vs unlabelled pool,AN_aerial_labelled,AN_aerial_unlabelled,depth_std,0.34285714285714286,0.6130867709815077,35,5
+pc train vs test,AN_spot6_train,AN_spot6_test,sg_of_annotated,0.14285714285714285,0.9996747723257569,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,annotated_frac,0.32142857142857145,0.5556032252116138,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,bright,0.21428571428571427,0.9411846496106786,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,R_mean,0.25,0.842454033893869,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,G_mean,0.21428571428571427,0.9411846496106786,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,B_mean,0.25,0.842454033893869,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,gx_sharp,0.39285714285714285,0.3111686782104894,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,depth_mean,0.25,0.842454033893869,28,7
+pc train vs test,AN_spot6_train,AN_spot6_test,depth_std,0.21428571428571427,0.9411846496106786,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,sg_of_annotated,0.14285714285714285,0.9996747723257569,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,annotated_frac,0.32142857142857145,0.5556032252116138,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,bright,0.21428571428571427,0.9411846496106786,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,R_mean,0.25,0.842454033893869,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,G_mean,0.21428571428571427,0.9411846496106786,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,B_mean,0.25,0.842454033893869,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,gx_sharp,0.39285714285714285,0.3111686782104894,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,depth_mean,0.25,0.842454033893869,28,7
+ba train vs test,AN_spot6_train,AN_spot6_test,depth_std,0.21428571428571427,0.9411846496106786,28,7
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,annotated_frac,1.0,5.377329505827195e-69,35,1248
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,bright,0.5274285714285715,2.435070482046998e-09,35,1250
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,R_mean,0.5364571428571429,1.1382801798469384e-09,35,1250
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,G_mean,0.5594285714285714,1.5202166827159513e-10,35,1250
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,B_mean,0.5304,1.901713880820268e-09,35,1250
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,gx_sharp,0.5227428571428572,3.592245529813745e-09,35,1250
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,depth_mean,0.460790273556231,0.00019554765656107424,35,47
+pc labelled vs unlabelled pool,AN_spot6_labelled,AN_spot6_unlabelled,depth_std,0.12462006079027356,0.8637918518148375,35,47
+pc train vs test,AN_s2_train,AN_s2_test,sg_of_annotated,0.14285714285714285,0.9996747723257569,28,7
+pc train vs test,AN_s2_train,AN_s2_test,annotated_frac,0.32142857142857145,0.5556032252116138,28,7
+pc train vs test,AN_s2_train,AN_s2_test,bright,0.21428571428571427,0.9411846496106786,28,7
+pc train vs test,AN_s2_train,AN_s2_test,R_mean,0.25,0.842454033893869,28,7
+pc train vs test,AN_s2_train,AN_s2_test,G_mean,0.21428571428571427,0.9411846496106786,28,7
+pc train vs test,AN_s2_train,AN_s2_test,B_mean,0.25,0.842454033893869,28,7
+pc train vs test,AN_s2_train,AN_s2_test,gx_sharp,0.32142857142857145,0.5556032252116138,28,7
+pc train vs test,AN_s2_train,AN_s2_test,depth_mean,0.25,0.842454033893869,28,7
+pc train vs test,AN_s2_train,AN_s2_test,depth_std,0.25,0.842454033893869,28,7
+ba train vs test,AN_s2_train,AN_s2_test,sg_of_annotated,0.14285714285714285,0.9996747723257569,28,7
+ba train vs test,AN_s2_train,AN_s2_test,annotated_frac,0.32142857142857145,0.5556032252116138,28,7
+ba train vs test,AN_s2_train,AN_s2_test,bright,0.21428571428571427,0.9411846496106786,28,7
+ba train vs test,AN_s2_train,AN_s2_test,R_mean,0.25,0.842454033893869,28,7
+ba train vs test,AN_s2_train,AN_s2_test,G_mean,0.21428571428571427,0.9411846496106786,28,7
+ba train vs test,AN_s2_train,AN_s2_test,B_mean,0.25,0.842454033893869,28,7
+ba train vs test,AN_s2_train,AN_s2_test,gx_sharp,0.32142857142857145,0.5556032252116138,28,7
+ba train vs test,AN_s2_train,AN_s2_test,depth_mean,0.25,0.842454033893869,28,7
+ba train vs test,AN_s2_train,AN_s2_test,depth_std,0.25,0.842454033893869,28,7
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,annotated_frac,1.0,5.088279386506607e-69,35,1250
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,bright,0.5424,6.847678173755258e-10,35,1250
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,R_mean,0.528,2.3240959010305974e-09,35,1250
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,G_mean,0.5794285714285714,2.38890895154151e-11,35,1250
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,B_mean,0.3102857142857143,0.002077626980423832,35,1250
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,gx_sharp,0.5593142857142858,1.540013578507425e-10,35,1250
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,depth_mean,0.43951367781155015,0.0004553088837067764,35,47
+pc labelled vs unlabelled pool,AN_s2_labelled,AN_s2_unlabelled,depth_std,0.12462006079027356,0.8637918518148375,35,47
+pc train vs test,PL_aerial_train,PL_aerial_test,sg_of_annotated,0.02557788944723618,0.9999999815125928,398,100
+pc train vs test,PL_aerial_train,PL_aerial_test,annotated_frac,0.03311557788944724,0.9999671098392113,398,100
+pc train vs test,PL_aerial_train,PL_aerial_test,bright,0.08301507537688442,0.6066274267437114,398,100
+pc train vs test,PL_aerial_train,PL_aerial_test,R_mean,0.05874371859296482,0.9271196573558376,398,100
+pc train vs test,PL_aerial_train,PL_aerial_test,G_mean,0.10628140703517588,0.3022891801212535,398,100
+pc train vs test,PL_aerial_train,PL_aerial_test,B_mean,0.13688442211055277,0.08956679444683657,398,100
+pc train vs test,PL_aerial_train,PL_aerial_test,gx_sharp,0.06502512562814071,0.86091631325601,398,100
+pc train vs test,PL_aerial_train,PL_aerial_test,depth_mean,0.07838383838383839,0.676397245850073,396,100
+pc train vs test,PL_aerial_train,PL_aerial_test,depth_std,0.13505050505050506,0.09775735647959476,396,100
+ba train vs test,PL_aerial_train,PL_aerial_test,sg_of_annotated,0.019478970662285003,0.9999999999999779,389,97
+ba train vs test,PL_aerial_train,PL_aerial_test,annotated_frac,0.009307359307359308,1.0,1575,396
+ba train vs test,PL_aerial_train,PL_aerial_test,bright,0.03229437229437229,0.8832801624967654,1575,396
+ba train vs test,PL_aerial_train,PL_aerial_test,R_mean,0.030836940836940836,0.9132219543726815,1575,396
+ba train vs test,PL_aerial_train,PL_aerial_test,G_mean,0.03782106782106782,0.7384693817246205,1575,396
+ba train vs test,PL_aerial_train,PL_aerial_test,B_mean,0.0515007215007215,0.3565429141459068,1575,396
+ba train vs test,PL_aerial_train,PL_aerial_test,gx_sharp,0.0556998556998557,0.2681457216617495,1575,396
+ba train vs test,PL_aerial_train,PL_aerial_test,depth_mean,0.03616161616161616,0.7857636244342137,1575,396
+ba train vs test,PL_aerial_train,PL_aerial_test,depth_std,0.047763347763347765,0.44953429642338305,1575,396
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,annotated_frac,1.0,5e-324,498,2816
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,bright,0.08367434233977329,0.008537086798560578,498,1690
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,R_mean,0.12662246619614553,7.722688404054276e-06,498,1690
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,G_mean,0.0891067227489841,0.004122492326508691,498,1690
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,B_mean,0.11482379221026116,7.052945020517386e-05,498,1690
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,gx_sharp,0.5001483205549471,1.4666474384808038e-97,498,2816
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,depth_mean,0.40701078909682276,9.296164697316551e-63,496,2658
+pc labelled vs unlabelled pool,PL_aerial_labelled,PL_aerial_unlabelled,depth_std,0.26407649457511106,3.600678686980987e-26,496,2658
+pc train vs test,PL_spot6_train,PL_spot6_test,sg_of_annotated,0.08224181360201512,0.61593736240047,397,100
+pc train vs test,PL_spot6_train,PL_spot6_test,annotated_frac,0.025012594458438286,0.9999999912561813,397,100
+pc train vs test,PL_spot6_train,PL_spot6_test,bright,0.07649874055415617,0.7032893825914401,397,100
+pc train vs test,PL_spot6_train,PL_spot6_test,R_mean,0.07370277078085642,0.745336707257829,397,100
+pc train vs test,PL_spot6_train,PL_spot6_test,G_mean,0.07589420654911838,0.713523828217343,397,100
+pc train vs test,PL_spot6_train,PL_spot6_test,B_mean,0.058337531486146094,0.931119453560368,397,100
+pc train vs test,PL_spot6_train,PL_spot6_test,gx_sharp,0.0684382871536524,0.8194031075212734,397,100
+pc train vs test,PL_spot6_train,PL_spot6_test,depth_mean,0.06670886075949367,0.8419431003686816,395,100
+pc train vs test,PL_spot6_train,PL_spot6_test,depth_std,0.14949367088607596,0.05008156193078042,395,100
+ba train vs test,PL_spot6_train,PL_spot6_test,sg_of_annotated,0.1144797838320236,0.20556740554583489,377,107
+ba train vs test,PL_spot6_train,PL_spot6_test,annotated_frac,0.021712059869954607,0.9785056936081838,2280,572
+ba train vs test,PL_spot6_train,PL_spot6_test,bright,0.04225555146607778,0.37539016478720266,2280,572
+ba train vs test,PL_spot6_train,PL_spot6_test,R_mean,0.03954422770212244,0.4581211992583077,2280,572
+ba train vs test,PL_spot6_train,PL_spot6_test,G_mean,0.037338976812661025,0.5318476688006403,2280,572
+ba train vs test,PL_spot6_train,PL_spot6_test,B_mean,0.041700404858299595,0.3915167418878392,2280,572
+ba train vs test,PL_spot6_train,PL_spot6_test,gx_sharp,0.037066004171267326,0.5413667363701036,2280,572
+ba train vs test,PL_spot6_train,PL_spot6_test,depth_mean,0.024401913875598084,0.9407114487880452,2280,572
+ba train vs test,PL_spot6_train,PL_spot6_test,depth_std,0.037535271745798064,0.5251579341398213,2280,572
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,annotated_frac,1.0,5e-324,497,2817
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,bright,0.419585314513992,1.5182823246382748e-67,497,2817
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,R_mean,0.43963604130998274,2.2484752837249435e-74,497,2817
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,G_mean,0.41721396893965856,9.225245010393787e-67,497,2817
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,B_mean,0.43117348035675895,1.8476163803084855e-71,497,2817
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,gx_sharp,0.420261005150534,8.829724830563867e-68,497,2817
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,depth_mean,0.3876404539616975,3.6961350154922955e-56,495,2509
+pc labelled vs unlabelled pool,PL_spot6_labelled,PL_spot6_unlabelled,depth_std,0.2963174994263077,1.364804612403059e-32,495,2509
+pc train vs test,PL_s2_train,PL_s2_test,sg_of_annotated,0.02065326633165829,0.9999999999987367,398,100
+pc train vs test,PL_s2_train,PL_s2_test,annotated_frac,0.03311557788944724,0.9999671098392113,398,100
+pc train vs test,PL_s2_train,PL_s2_test,bright,0.07532663316582915,0.7215057640775498,398,100
+pc train vs test,PL_s2_train,PL_s2_test,R_mean,0.07366834170854271,0.7458000865234657,398,100
+pc train vs test,PL_s2_train,PL_s2_test,G_mean,0.07371859296482412,0.7449135252982478,398,100
+pc train vs test,PL_s2_train,PL_s2_test,B_mean,0.07884422110552763,0.6681780443461868,398,100
+pc train vs test,PL_s2_train,PL_s2_test,gx_sharp,0.0628643216080402,0.8872842963801916,398,100
+pc train vs test,PL_s2_train,PL_s2_test,depth_mean,0.07585858585858586,0.7143047135066818,396,100
+pc train vs test,PL_s2_train,PL_s2_test,depth_std,0.13505050505050506,0.09775735647959476,396,100
+ba train vs test,PL_s2_train,PL_s2_test,sg_of_annotated,0.04456809013771039,0.9967720474707558,395,91
+ba train vs test,PL_s2_train,PL_s2_test,annotated_frac,0.019647645540435556,0.9932555129981884,2256,566
+ba train vs test,PL_s2_train,PL_s2_test,bright,0.03292985489812796,0.695181072828243,2256,566
+ba train vs test,PL_s2_train,PL_s2_test,R_mean,0.036126669673959354,0.5809574564036163,2256,566
+ba train vs test,PL_s2_train,PL_s2_test,G_mean,0.03425964213217051,0.6475469169225179,2256,566
+ba train vs test,PL_s2_train,PL_s2_test,B_mean,0.030104252813071698,0.7927965089903095,2256,566
+ba train vs test,PL_s2_train,PL_s2_test,gx_sharp,0.038577926471693856,0.4964966218194157,2256,566
+ba train vs test,PL_s2_train,PL_s2_test,depth_mean,0.019960905195098112,0.9918419673952669,2256,566
+ba train vs test,PL_s2_train,PL_s2_test,depth_std,0.07678464025261258,0.009036403285926134,2256,566
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,annotated_frac,1.0,5e-324,498,2816
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,bright,0.4043118496714129,1.1205890267169537e-62,498,2816
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,R_mean,0.3801569916027747,3.0531150951145304e-55,498,2816
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,G_mean,0.40371143665571374,1.7406819611878745e-62,498,2816
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,B_mean,0.4137958082329317,9.647359227737112e-66,498,2816
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,gx_sharp,0.42125319459656807,3.293296998692701e-68,498,2816
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,depth_mean,0.3852108229841964,1.98636983685642e-55,496,2478
+pc labelled vs unlabelled pool,PL_s2_labelled,PL_s2_unlabelled,depth_std,0.2892095602593142,4.9207828241289545e-31,496,2478
+AN vs PL (all chips),AN_aerial,PL_aerial,sg_of_annotated,0.5075731497418244,2.6321288493685904e-08,35,498
+AN vs PL (all chips),AN_aerial,PL_aerial,annotated_frac,0.7310007801345364,1.4464683703229054e-22,41,3314
+AN vs PL (all chips),AN_aerial,PL_aerial,bright,0.8768894635929906,1.4622662340506156e-36,41,2188
+AN vs PL (all chips),AN_aerial,PL_aerial,R_mean,0.5218821063896196,1.0227837659935755e-10,41,2188
+AN vs PL (all chips),AN_aerial,PL_aerial,G_mean,0.8980804387568556,1.13999988451829e-39,41,2188
+AN vs PL (all chips),AN_aerial,PL_aerial,B_mean,0.9488117001828154,1.5711149448687655e-50,41,2188
+AN vs PL (all chips),AN_aerial,PL_aerial,gx_sharp,0.5005151831844209,6.683898840554748e-10,41,3314
+AN vs PL (all chips),AN_aerial,PL_aerial,depth_mean,0.4647590361445783,2.480765178777092e-08,40,3154
+AN vs PL (all chips),AN_aerial,PL_aerial,depth_std,0.8199587824984147,1.7311778587100989e-29,40,3154
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,sg_of_annotated,0.5019741564967696,1.3183353806342373e-06,28,398
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,annotated_frac,0.8038406317300789,2.202459423511911e-18,28,398
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,bright,0.8693467336683417,1.152757160166024e-22,28,398
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,R_mean,0.5956568557071069,2.456297271302057e-09,28,398
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,G_mean,0.8592964824120602,6.354791118852979e-22,28,398
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,B_mean,0.9748743718592965,1.69921802649944e-35,28,398
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,gx_sharp,0.42516152189519024,8.414232908423216e-05,28,398
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,depth_mean,0.6814574314574314,1.821706832749198e-12,28,396
+AN vs PL (pc train),AN_aerial_train,PL_aerial_train,depth_std,0.7615440115440115,4.652508387050062e-16,28,396
+AN vs PL (all chips),AN_spot6,PL_spot6,sg_of_annotated,0.5106639839034205,2.114863545619041e-08,35,497
+AN vs PL (all chips),AN_spot6,PL_spot6,annotated_frac,0.12269001204648693,1.3643189713036931e-12,1283,3314
+AN vs PL (all chips),AN_spot6,PL_spot6,bright,0.5758503601041683,1.0119600029016981e-285,1285,3314
+AN vs PL (all chips),AN_spot6,PL_spot6,R_mean,0.5454689338239611,1.9159402705499874e-254,1285,3314
+AN vs PL (all chips),AN_spot6,PL_spot6,G_mean,0.26390410685477717,3.101688474806882e-57,1285,3314
+AN vs PL (all chips),AN_spot6,PL_spot6,B_mean,0.808674436243833,4.55e-322,1285,3314
+AN vs PL (all chips),AN_spot6,PL_spot6,gx_sharp,0.3893682972133315,5.50776600401279e-126,1285,3314
+AN vs PL (all chips),AN_spot6,PL_spot6,depth_mean,0.5948978597642168,2.0472236855084663e-27,82,3004
+AN vs PL (all chips),AN_spot6,PL_spot6,depth_std,0.8250543990126985,8.391212252964352e-60,82,3004
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,sg_of_annotated,0.4957718603814322,1.912135517553909e-06,28,397
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,annotated_frac,0.8037963296149694,2.0186346324791556e-18,28,397
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,bright,0.4987405541561713,1.6016630414941685e-06,28,397
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,R_mean,0.3148614609571788,0.008344447797251357,28,397
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,G_mean,0.30649514213745954,0.011131549878598835,28,397
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,B_mean,0.8816120906801007,1.275934605097313e-23,28,397
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,gx_sharp,0.21032745591939547,0.1699536188972774,28,397
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,depth_mean,0.681374321880651,1.8057359251533206e-12,28,395
+AN vs PL (pc train),AN_spot6_train,PL_spot6_train,depth_std,0.7536166365280289,1.189662300357303e-15,28,395
+AN vs PL (all chips),AN_s2,PL_s2,sg_of_annotated,0.5075731497418244,2.6321288493685904e-08,35,498
+AN vs PL (all chips),AN_s2,PL_s2,annotated_frac,0.12303422105018445,1.1283481146367875e-12,1285,3314
+AN vs PL (all chips),AN_s2,PL_s2,bright,0.9525291828793774,0.0,1285,3314
+AN vs PL (all chips),AN_s2,PL_s2,R_mean,0.982101167315175,0.0,1285,3314
+AN vs PL (all chips),AN_s2,PL_s2,G_mean,0.9452235416779187,0.0,1285,3314
+AN vs PL (all chips),AN_s2,PL_s2,B_mean,0.9284046692607004,0.0,1285,3314
+AN vs PL (all chips),AN_s2,PL_s2,gx_sharp,0.09176562584390241,3.0715221525509407e-07,1285,3314
+AN vs PL (all chips),AN_s2,PL_s2,depth_mean,0.5948709957846048,2.0956409932678084e-27,82,2974
+AN vs PL (all chips),AN_s2,PL_s2,depth_std,0.8317614447159939,3.9173721743340084e-61,82,2974
+AN vs PL (pc train),AN_s2_train,PL_s2_train,sg_of_annotated,0.5019741564967696,1.3183353806342373e-06,28,398
+AN vs PL (pc train),AN_s2_train,PL_s2_train,annotated_frac,0.8063531945441493,1.5760019064136939e-18,28,398
+AN vs PL (pc train),AN_s2_train,PL_s2_train,bright,1.0,3.5944503749367175e-44,28,398
+AN vs PL (pc train),AN_s2_train,PL_s2_train,R_mean,1.0,3.5944503749367175e-44,28,398
+AN vs PL (pc train),AN_s2_train,PL_s2_train,G_mean,1.0,3.5944503749367175e-44,28,398
+AN vs PL (pc train),AN_s2_train,PL_s2_train,B_mean,0.9285714285714286,2.753970632060178e-28,28,398
+AN vs PL (pc train),AN_s2_train,PL_s2_train,gx_sharp,0.22595118449389806,0.11721907926678898,28,398
+AN vs PL (pc train),AN_s2_train,PL_s2_train,depth_mean,0.6814574314574314,1.821706832749198e-12,28,396
+AN vs PL (pc train),AN_s2_train,PL_s2_train,depth_std,0.7564935064935064,8.352786523537305e-16,28,396

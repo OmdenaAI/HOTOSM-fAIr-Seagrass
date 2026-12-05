@@ -1,0 +1,7 @@
+group,chips,px,gsd_cm,chip_width_m,lat,labelled,chip_area_m2,area_vs_fair_chip,gsd_vs_fair,native_zoom_equiv,fair_detail_zoom_equiv,fair_chip_width_px_at_this_gsd
+fAIr z23 train,2217,256,1.846,4.724,-8.53,,22.321,1.0,1.0,23.0,23.0,256.001
+fAIr z23 val,363,256,1.846,4.724,-8.53,,22.321,1.0,1.0,23.0,23.0,256.001
+fAIr z23 test,409,256,1.846,4.724,-8.53,,22.321,1.0,1.0,23.0,23.0,256.001
+MagicBathyNet PL aerial,3314,720,25.0,180.0,54.72,498.0,32400.0,1451.567,13.546,18.464,19.24,18.898
+MagicBathyNet PL s2,3314,18,1000.0,180.0,54.72,498.0,32400.0,1451.567,541.859,13.142,13.918,0.472
+MagicBathyNet PL spot6,3314,30,600.104,180.031,54.72,497.0,32411.233,1452.07,325.172,13.879,14.655,0.787

@@ -1,0 +1,146 @@
+{
+  "AN_aerial": {
+    "pixel_class": {
+      "annotated": 35,
+      "train": 28,
+      "test": 7,
+      "annotated_list": 35,
+      "train_list": 28,
+      "test_list": 7
+    },
+    "pixel_class_overlap_train_test": 0,
+    "pixel_class_dupes": {
+      "annotated_list": 0,
+      "train_list": 0,
+      "test_list": 0
+    },
+    "bathymetry": {
+      "annotated": 35,
+      "train": 28,
+      "test": 7,
+      "annotated_list": 35,
+      "train_list": 28,
+      "test_list": 7
+    }
+  },
+  "AN_spot6": {
+    "pixel_class": {
+      "annotated": 35,
+      "train": 28,
+      "test": 7,
+      "annotated_list": 35,
+      "train_list": 28,
+      "test_list": 7
+    },
+    "pixel_class_overlap_train_test": 0,
+    "pixel_class_dupes": {
+      "annotated_list": 0,
+      "train_list": 0,
+      "test_list": 0
+    },
+    "bathymetry": {
+      "annotated": 35,
+      "train": 28,
+      "test": 7,
+      "annotated_list": 35,
+      "train_list": 28,
+      "test_list": 7
+    }
+  },
+  "AN_s2": {
+    "pixel_class": {
+      "annotated": 35,
+      "train": 28,
+      "test": 7,
+      "annotated_list": 35,
+      "train_list": 28,
+      "test_list": 7
+    },
+    "pixel_class_overlap_train_test": 0,
+    "pixel_class_dupes": {
+      "annotated_list": 0,
+      "train_list": 0,
+      "test_list": 0
+    },
+    "bathymetry": {
+      "annotated": 35,
+      "train": 28,
+      "test": 7,
+      "annotated_list": 35,
+      "train_list": 28,
+      "test_list": 7
+    }
+  },
+  "PL_aerial": {
+    "pixel_class": {
+      "annotated": 498,
+      "train": 398,
+      "test": 100,
+      "annotated_list": 498,
+      "train_list": 398,
+      "test_list": 100
+    },
+    "pixel_class_overlap_train_test": 0,
+    "pixel_class_dupes": {
+      "annotated_list": 0,
+      "train_list": 0,
+      "test_list": 0
+    },
+    "bathymetry": {
+      "annotated": 1971,
+      "train": 1575,
+      "test": 396,
+      "annotated_list": 1971,
+      "train_list": 1575,
+      "test_list": 396
+    }
+  },
+  "PL_spot6": {
+    "pixel_class": {
+      "annotated": 497,
+      "train": 397,
+      "test": 100,
+      "annotated_list": 497,
+      "train_list": 397,
+      "test_list": 100
+    },
+    "pixel_class_overlap_train_test": 0,
+    "pixel_class_dupes": {
+      "annotated_list": 0,
+      "train_list": 0,
+      "test_list": 0
+    },
+    "bathymetry": {
+      "annotated": 2852,
+      "train": 2280,
+      "test": 572,
+      "annotated_list": 2852,
+      "train_list": 2280,
+      "test_list": 572
+    }
+  },
+  "PL_s2": {
+    "pixel_class": {
+      "annotated": 498,
+      "train": 398,
+      "test": 100,
+      "annotated_list": 498,
+      "train_list": 398,
+      "test_list": 100
+    },
+    "pixel_class_overlap_train_test": 0,
+    "pixel_class_dupes": {
+      "annotated_list": 0,
+      "train_list": 0,
+      "test_list": 0
+    },
+    "bathymetry": {
+      "annotated": 2822,
+      "train": 2256,
+      "test": 566,
+      "annotated_list": 2822,
+      "train_list": 2256,
+      "test_list": 566
+    }
+  }
+}

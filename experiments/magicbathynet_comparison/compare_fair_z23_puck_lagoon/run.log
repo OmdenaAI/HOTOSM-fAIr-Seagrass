@@ -1,0 +1,59 @@
+fair done
+PL aerial done
+PL s2 done
+PL spot6 done
+          group   subset                            level    pixels  seagrass_px  background_px  all_R  all_G  all_B  seagrass_R  seagrass_G  seagrass_B  background_R  background_G  background_B
+      PL_aerial      all             raw (vs fAIr native) 936983266          428            325  0.908  0.854  0.950       1.000       0.989       1.000         0.817         0.643         0.940
+      PL_aerial      all      resolution (vs fAIr @25 cm) 936983266          428            325  0.917  0.867  0.956       1.000       0.995       1.000         0.838         0.669         0.952
+      PL_aerial      all          colour: histogram match 936983266          428            325  0.020  0.021  0.040       0.260       0.318       0.156         0.293         0.238         0.153
+      PL_aerial      all     colour: per-chip standardise 936983266          428            325  0.042  0.054  0.056       0.283       0.282       0.025         0.246         0.278         0.056
+      PL_aerial labelled             raw (vs fAIr native) 245895556          428            325  0.907  0.820  0.958       1.000       0.989       1.000         0.817         0.643         0.940
+      PL_aerial labelled      resolution (vs fAIr @25 cm) 245895556          428            325  0.918  0.837  0.964       1.000       0.995       1.000         0.838         0.669         0.952
+      PL_aerial labelled          colour: histogram match 245895556          428            325  0.016  0.019  0.025       0.240       0.227       0.042         0.210         0.206         0.059
+      PL_aerial labelled     colour: per-chip standardise 245895556          428            325  0.036  0.040  0.038       0.283       0.282       0.025         0.246         0.278         0.056
+      PL_aerial     test             raw (vs fAIr native)  48934273           78             72  0.924  0.852  0.972       1.000       1.000       1.000         0.852         0.746         0.977
+      PL_aerial     test      resolution (vs fAIr @25 cm)  48934273           78             72  0.935  0.870  0.977       1.000       1.000       1.000         0.877         0.761         0.984
+      PL_aerial     test          colour: histogram match  48934273           78             72  0.015  0.019  0.022       0.266       0.234       0.101         0.291         0.219         0.107
+      PL_aerial     test     colour: per-chip standardise  48934273           78             72  0.038  0.047  0.042       0.314       0.285       0.065         0.340         0.354         0.149
+      PL_aerial    train             raw (vs fAIr native) 196961283          350            253  0.903  0.813  0.955       1.000       0.989       1.000         0.808         0.622         0.932
+      PL_aerial    train      resolution (vs fAIr @25 cm) 196961283          350            253  0.914  0.829  0.960       1.000       0.995       1.000         0.829         0.648         0.946
+      PL_aerial    train          colour: histogram match 196961283          350            253  0.015  0.018  0.030       0.233       0.234       0.050         0.199         0.193         0.085
+      PL_aerial    train     colour: per-chip standardise 196961283          350            253  0.036  0.038  0.038       0.283       0.287       0.033         0.230         0.257         0.037
+          PL_s2      all          colour: histogram match   1073736          427            324  0.016  0.008  0.020       0.311       0.413       0.387         0.299         0.325         0.430
+          PL_s2      all     colour: per-chip standardise   1073736          427            324  0.044  0.045  0.031       0.167       0.206       0.148         0.176         0.198         0.167
+          PL_s2 labelled          colour: histogram match    161352          427            324  0.006  0.003  0.008       0.084       0.081       0.109         0.093         0.090         0.194
+          PL_s2 labelled     colour: per-chip standardise    161352          427            324  0.038  0.048  0.028       0.167       0.206       0.148         0.176         0.198         0.167
+          PL_s2     test          colour: histogram match     32400           77             72  0.005  0.003  0.008       0.083       0.099       0.122         0.112         0.128         0.215
+          PL_s2     test     colour: per-chip standardise     32400           77             72  0.033  0.044  0.027       0.196       0.236       0.211         0.275         0.298         0.228
+          PL_s2    train          colour: histogram match    128952          350            252  0.007  0.002  0.006       0.087       0.090       0.112         0.101         0.095         0.191
+          PL_s2    train     colour: per-chip standardise    128952          350            252  0.039  0.049  0.031       0.163       0.207       0.145         0.162         0.178         0.153
+       PL_spot6      all          colour: histogram match   2976896          428            324  0.068  0.027  0.063       0.471       0.450       0.398         0.368         0.328         0.361
+       PL_spot6      all     colour: per-chip standardise   2976896          428            324  0.034  0.042  0.034       0.163       0.226       0.225         0.140         0.164         0.164
+       PL_spot6 labelled          colour: histogram match    447293          428            324  0.024  0.008  0.031       0.087       0.094       0.135         0.129         0.082         0.151
+       PL_spot6 labelled     colour: per-chip standardise    447293          428            324  0.034  0.047  0.030       0.163       0.226       0.225         0.140         0.164         0.164
+       PL_spot6     test          colour: histogram match     90000           91             59  0.026  0.011  0.033       0.154       0.075       0.118         0.168         0.161         0.214
+       PL_spot6     test     colour: per-chip standardise     90000           91             59  0.033  0.044  0.030       0.190       0.259       0.282         0.263         0.274         0.286
+       PL_spot6    train          colour: histogram match    357293          337            265  0.023  0.008  0.031       0.087       0.102       0.140         0.121         0.079         0.141
+       PL_spot6    train     colour: per-chip standardise    357293          337            265  0.035  0.048  0.031       0.157       0.232       0.213         0.114         0.141         0.140
+fair_train@25cm      ref resolution only (fAIr vs itself)    800337       490105         310232  0.036  0.034  0.036       0.044       0.042       0.043         0.034         0.033         0.036
+             group  raw_R   z_R  raw_G   z_G  raw_B   z_B  mean_sg_R  mean_bg_R  effect_R  mean_sg_G  mean_bg_G  effect_G  mean_sg_B  mean_bg_B  effect_B
+        fair_train  0.348 0.328  0.334 0.330  0.230 0.269      139.4      150.7     -0.74      139.9      150.5     -0.71      141.2      147.3     -0.53
+   fair_train@25cm  0.390 0.395  0.374 0.399  0.270 0.351      139.6      150.6     -0.80      140.1      150.4     -0.78      141.3      147.2     -0.60
+PL_aerial:labelled  0.762 0.701  0.719 0.727  0.294 0.329       51.2       99.4     -1.61       79.1      119.1     -1.67       84.2       93.7     -0.54
+    PL_s2:labelled  0.503 0.471  0.475 0.486  0.532 0.443     1405.3     1587.6     -0.96     1519.1     1780.0     -1.02     1275.3     1498.8     -0.86
+ PL_spot6:labelled  0.533 0.433  0.495 0.515  0.508 0.488      246.5      438.8     -0.89      454.6      677.0     -1.05      409.2      557.6     -0.98
+    group                                                        var          vs     D  mbn_median  fair_median
+PL_aerial                                                     bright fAIr native 0.957      83.978      143.635
+PL_aerial                                                     bright  fAIr @25cm 0.957      83.978      143.638
+PL_aerial                                                   gx_sharp fAIr native 0.394       1.093        1.654
+PL_aerial                                                   gx_sharp  fAIr @25cm 0.598       1.093        4.216
+PL_aerial seagrass share (MBN: of labelled points; fAIr: of chip px) fAIr native 0.537       1.000        0.646
+ PL_spot6 seagrass share (MBN: of labelled points; fAIr: of chip px) fAIr native 0.531       1.000        0.646
+    PL_s2 seagrass share (MBN: of labelled points; fAIr: of chip px) fAIr native 0.537       1.000        0.646
+                  group  chips  px  gsd_cm  chip_width_m   lat  labelled  chip_area_m2  area_vs_fair_chip  gsd_vs_fair  native_zoom_equiv  fair_detail_zoom_equiv  fair_chip_width_px_at_this_gsd
+         fAIr z23 train   2217 256    1.85          4.72 -8.53       NaN         22.32               1.00         1.00              23.00                   23.00                          256.00
+           fAIr z23 val    363 256    1.85          4.72 -8.53       NaN         22.32               1.00         1.00              23.00                   23.00                          256.00
+          fAIr z23 test    409 256    1.85          4.72 -8.53       NaN         22.32               1.00         1.00              23.00                   23.00                          256.00
+MagicBathyNet PL aerial   3314 720   25.00        180.00 54.72     498.0      32400.00            1451.57        13.55              18.46                   19.24                           18.90
+    MagicBathyNet PL s2   3314  18 1000.00        180.00 54.72     498.0      32400.00            1451.57       541.86              13.14                   13.92                            0.47
+ MagicBathyNet PL spot6   3314  30  600.10        180.03 54.72     497.0      32411.23            1452.07       325.17              13.88                   14.65                            0.79

@@ -1,0 +1,169 @@
+comparison,a,b,var,D,p,n_a,n_b
+train vs test (pc),AN_aerial|train,AN_aerial|test,R,0.1462619047619047,2.684235452287527e-157,42000,10500
+train vs test (pc),AN_aerial|train,AN_aerial|test,G,0.05504761904761904,1.451010654060502e-22,42000,10500
+train vs test (pc),AN_aerial|train,AN_aerial|test,B,0.1211666666666667,6.295528475374929e-108,42000,10500
+train vs test (pc),AN_aerial|train,AN_aerial|test,depth,0.10949016886281693,4.674560385554066e-81,41448,9487
+labelled pool vs unlabelled,AN_aerial|train,AN_aerial|none,R,0.08997825687652106,2.9482536852184554e-49,42000,8296
+labelled pool vs unlabelled,AN_aerial|train,AN_aerial|none,G,0.11836370941819352,4.997107680464026e-85,42000,8296
+labelled pool vs unlabelled,AN_aerial|train,AN_aerial|none,B,0.11629602332736366,4.3355358395167325e-82,42000,8296
+labelled pool vs unlabelled,AN_aerial|train,AN_aerial|none,depth,0.13236413757752025,4.787745799259784e-86,41448,6478
+class vs class (AN),AN_aerial|seagrass,AN_aerial|rock,R,0.467080829225471,2.091416211654455e-16,118,251
+class vs class (AN),AN_aerial|seagrass,AN_aerial|rock,G,0.8186238098453643,2.541697920583647e-55,118,251
+class vs class (AN),AN_aerial|seagrass,AN_aerial|rock,B,0.2762171652373557,6.616168396607718e-06,118,251
+class vs class (AN),AN_aerial|seagrass,AN_aerial|rock,depth,,,1,10
+class vs class (AN),AN_aerial|seagrass,AN_aerial|macroalgae,R,0.4778834229020256,1.4642006024639116e-10,118,82
+class vs class (AN),AN_aerial|seagrass,AN_aerial|macroalgae,G,0.23976849937990904,0.0060821133459927415,118,82
+class vs class (AN),AN_aerial|seagrass,AN_aerial|macroalgae,B,0.5574617610582886,2.0834974609100954e-14,118,82
+class vs class (AN),AN_aerial|seagrass,AN_aerial|macroalgae,depth,,,1,2
+class vs class (AN),AN_aerial|seagrass,AN_aerial|sand,R,0.49014744384731984,5.601500239574202e-18,118,246
+class vs class (AN),AN_aerial|seagrass,AN_aerial|sand,G,0.9634146341463414,2.1923744216776927e-85,118,246
+class vs class (AN),AN_aerial|seagrass,AN_aerial|sand,B,0.9302053190023426,1.546019978797051e-76,118,246
+class vs class (AN),AN_aerial|seagrass,AN_aerial|sand,depth,,,1,9
+class vs class (AN),AN_aerial|rock,AN_aerial|macroalgae,R,0.12384607909824118,0.2715735301066274,251,82
+class vs class (AN),AN_aerial|rock,AN_aerial|macroalgae,G,0.6589252745117092,3.7167357839756327e-26,251,82
+class vs class (AN),AN_aerial|rock,AN_aerial|macroalgae,B,0.5845398892235935,3.0049210982459756e-20,251,82
+class vs class (AN),AN_aerial|rock,AN_aerial|macroalgae,depth,0.5,0.7575757575757575,10,2
+class vs class (AN),AN_aerial|rock,AN_aerial|sand,R,0.09323680886211252,0.2108915730102955,251,246
+class vs class (AN),AN_aerial|rock,AN_aerial|sand,G,0.5077090013928027,1.102878466671721e-29,251,246
+class vs class (AN),AN_aerial|rock,AN_aerial|sand,B,0.8104816506332394,2.746487060884838e-82,251,246
+class vs class (AN),AN_aerial|rock,AN_aerial|sand,depth,0.45555555555555555,0.2300656000346403,10,9
+class vs class (AN),AN_aerial|macroalgae,AN_aerial|sand,R,0.17073170731707318,0.05212321543856696,82,246
+class vs class (AN),AN_aerial|macroalgae,AN_aerial|sand,G,0.9105691056910569,2.2073850465832335e-56,82,246
+class vs class (AN),AN_aerial|macroalgae,AN_aerial|sand,B,0.959349593495935,2.7158694504030787e-66,82,246
+class vs class (AN),AN_aerial|macroalgae,AN_aerial|sand,depth,0.5555555555555556,0.5454545454545454,2,9
+train vs test (pc),AN_spot6|train,AN_spot6|test,R,0.16210317460317458,3.4921253480021766e-116,25200,6300
+train vs test (pc),AN_spot6|train,AN_spot6|test,G,0.12900793650793652,1.3701448438172404e-73,25200,6300
+train vs test (pc),AN_spot6|train,AN_spot6|test,B,0.0763888888888889,5.0328504750097704e-26,25200,6300
+train vs test (pc),AN_spot6|train,AN_spot6|test,depth,0.09165257720552265,2.8265754227592968e-30,21785,5020
+labelled pool vs unlabelled,AN_spot6|train,AN_spot6|none,R,0.4429779682539683,0.0,25200,1125000
+labelled pool vs unlabelled,AN_spot6|train,AN_spot6|none,G,0.5149058412698413,0.0,25200,1125000
+labelled pool vs unlabelled,AN_spot6|train,AN_spot6|none,B,0.48098088888888885,0.0,25200,1125000
+labelled pool vs unlabelled,AN_spot6|train,AN_spot6|none,depth,0.37385626473808553,0.0,21785,27391
+class vs class (AN),AN_spot6|seagrass,AN_spot6|rock,R,0.595,2.600178888511617e-27,120,250
+class vs class (AN),AN_spot6|seagrass,AN_spot6|rock,G,0.7076666666666667,8.46221300773543e-40,120,250
+class vs class (AN),AN_spot6|seagrass,AN_spot6|rock,B,0.6286666666666667,1.06025233515619e-30,120,250
+class vs class (AN),AN_spot6|seagrass,AN_spot6|rock,depth,0.696,2.2278936865817492e-38,120,250
+class vs class (AN),AN_spot6|seagrass,AN_spot6|macroalgae,R,0.6896341463414634,1.0397280540248724e-22,120,82
+class vs class (AN),AN_spot6|seagrass,AN_spot6|macroalgae,G,0.8583333333333333,1.2508345400086277e-37,120,82
+class vs class (AN),AN_spot6|seagrass,AN_spot6|macroalgae,B,0.6152439024390244,8.419725520725475e-18,120,82
+class vs class (AN),AN_spot6|seagrass,AN_spot6|macroalgae,depth,0.8,8.270288651425903e-32,120,82
+class vs class (AN),AN_spot6|seagrass,AN_spot6|sand,R,0.403099173553719,3.0084779735905337e-12,120,242
+class vs class (AN),AN_spot6|seagrass,AN_spot6|sand,G,0.6262396694214876,5.1296234945667984e-30,120,242
+class vs class (AN),AN_spot6|seagrass,AN_spot6|sand,B,0.7760330578512397,1.9551120214471917e-48,120,242
+class vs class (AN),AN_spot6|seagrass,AN_spot6|sand,depth,0.44049586776859506,1.269211919609817e-14,120,242
+class vs class (AN),AN_spot6|rock,AN_spot6|macroalgae,R,0.21658536585365853,0.004972566069644027,250,82
+class vs class (AN),AN_spot6|rock,AN_spot6|macroalgae,G,0.18302439024390244,0.027260986327311748,250,82
+class vs class (AN),AN_spot6|rock,AN_spot6|macroalgae,B,0.2782439024390244,0.00010114794503561396,250,82
+class vs class (AN),AN_spot6|rock,AN_spot6|macroalgae,depth,0.28917073170731705,4.584890352662041e-05,250,82
+class vs class (AN),AN_spot6|rock,AN_spot6|sand,R,0.22578512396694214,5.351154942945141e-06,250,242
+class vs class (AN),AN_spot6|rock,AN_spot6|sand,G,0.17801652892561984,0.0006800894460652721,250,242
+class vs class (AN),AN_spot6|rock,AN_spot6|sand,B,0.4630413223140496,2.3131960796636186e-24,250,242
+class vs class (AN),AN_spot6|rock,AN_spot6|sand,depth,0.32152066115702477,8.993730502857768e-12,250,242
+class vs class (AN),AN_spot6|macroalgae,AN_spot6|sand,R,0.4192703084055634,3.220874687673701e-10,82,242
+class vs class (AN),AN_spot6|macroalgae,AN_spot6|sand,G,0.333198951824229,1.4880271173553998e-06,82,242
+class vs class (AN),AN_spot6|macroalgae,AN_spot6|sand,B,0.5929248135456561,1.2697757412951707e-20,82,242
+class vs class (AN),AN_spot6|macroalgae,AN_spot6|sand,depth,0.5868776456359605,2.799605085162825e-20,82,242
+train vs test (pc),AN_s2|train,AN_s2|test,R,0.07351581259227734,5.654297442691529e-09,9063,2268
+train vs test (pc),AN_s2|train,AN_s2|test,G,0.10914252787804592,2.846768615522255e-19,9063,2268
+train vs test (pc),AN_s2|train,AN_s2|test,B,0.15808038615056158,4.904710726315309e-40,9063,2268
+train vs test (pc),AN_s2|train,AN_s2|test,depth,0.08991964121750635,6.725515263518445e-11,7912,1828
+labelled pool vs unlabelled,AN_s2|train,AN_s2|none,R,0.46622433110474226,0.0,9063,404717
+labelled pool vs unlabelled,AN_s2|train,AN_s2|none,G,0.5072721098315051,0.0,9063,404717
+labelled pool vs unlabelled,AN_s2|train,AN_s2|none,B,0.20417358363290583,0.0,9063,404717
+labelled pool vs unlabelled,AN_s2|train,AN_s2|none,depth,0.3739675794594059,0.0,7912,10029
+class vs class (AN),AN_s2|seagrass,AN_s2|rock,R,0.5766101694915254,2.8144261405471048e-25,118,250
+class vs class (AN),AN_s2|seagrass,AN_s2|rock,G,0.7180338983050848,1.0752581569777423e-40,118,250
+class vs class (AN),AN_s2|seagrass,AN_s2|rock,B,0.5279322033898305,4.890984803042446e-21,118,250
+class vs class (AN),AN_s2|seagrass,AN_s2|rock,depth,0.7295593220338983,3.579177018077814e-42,118,250
+class vs class (AN),AN_s2|seagrass,AN_s2|macroalgae,R,0.5364406779661017,4.0958988357851585e-13,118,80
+class vs class (AN),AN_s2|seagrass,AN_s2|macroalgae,G,0.8563559322033898,1.521131156961514e-36,118,80
+class vs class (AN),AN_s2|seagrass,AN_s2|macroalgae,B,0.5692796610169492,7.716901628941215e-15,118,80
+class vs class (AN),AN_s2|seagrass,AN_s2|macroalgae,depth,0.8135593220338984,2.466638889892136e-32,118,80
+class vs class (AN),AN_s2|seagrass,AN_s2|sand,R,0.7600988700564971,1.4396691204421362e-45,118,240
+class vs class (AN),AN_s2|seagrass,AN_s2|sand,G,0.6089689265536723,6.316644916635792e-28,118,240
+class vs class (AN),AN_s2|seagrass,AN_s2|sand,B,0.3045197740112994,5.322733320726674e-07,118,240
+class vs class (AN),AN_s2|seagrass,AN_s2|sand,depth,0.4757768361581921,8.274823180480656e-17,118,240
+class vs class (AN),AN_s2|rock,AN_s2|macroalgae,R,0.219,0.0049202408880631675,250,80
+class vs class (AN),AN_s2|rock,AN_s2|macroalgae,G,0.2085,0.008607217135680686,250,80
+class vs class (AN),AN_s2|rock,AN_s2|macroalgae,B,0.2275,0.003065043400824023,250,80
+class vs class (AN),AN_s2|rock,AN_s2|macroalgae,depth,0.32,5.2655059729667245e-06,250,80
+class vs class (AN),AN_s2|rock,AN_s2|sand,R,0.43816666666666665,1.0997015397065103e-21,250,240
+class vs class (AN),AN_s2|rock,AN_s2|sand,G,0.20566666666666666,5.005508748705252e-05,250,240
+class vs class (AN),AN_s2|rock,AN_s2|sand,B,0.2688333333333333,2.6934191502931536e-08,250,240
+class vs class (AN),AN_s2|rock,AN_s2|sand,depth,0.30516666666666664,1.3741308681088718e-10,250,240
+class vs class (AN),AN_s2|macroalgae,AN_s2|sand,R,0.5708333333333333,1.3804330273714058e-18,80,240
+class vs class (AN),AN_s2|macroalgae,AN_s2|sand,G,0.31666666666666665,8.944540538972453e-06,80,240
+class vs class (AN),AN_s2|macroalgae,AN_s2|sand,B,0.425,3.404288212723296e-10,80,240
+class vs class (AN),AN_s2|macroalgae,AN_s2|sand,depth,0.575,7.145019251702599e-19,80,240
+train vs test (pc),PL_aerial|train,PL_aerial|test,R,0.03506592964824129,1.6603633557395307e-128,597000,150000
+train vs test (pc),PL_aerial|train,PL_aerial|test,G,0.0783271021775544,0.0,597000,150000
+train vs test (pc),PL_aerial|train,PL_aerial|test,B,0.09567239530988275,0.0,597000,150000
+train vs test (pc),PL_aerial|train,PL_aerial|test,depth,0.022985888335098625,3.0469790235254083e-218,2360075,594000
+labelled pool vs unlabelled,PL_aerial|train,PL_aerial|none,R,0.11537403382872535,0.0,597000,2506414
+labelled pool vs unlabelled,PL_aerial|train,PL_aerial|none,G,0.07731558478391953,0.0,597000,2506414
+labelled pool vs unlabelled,PL_aerial|train,PL_aerial|none,B,0.11922184298970934,0.0,597000,2506414
+labelled pool vs unlabelled,PL_aerial|train,PL_aerial|none,depth,0.6235589098353813,0.0,2360075,1532572
+class vs class (PL),PL_aerial|seagrass,PL_aerial|sand,R,0.761531272465852,7.0680880857465e-106,428,325
+class vs class (PL),PL_aerial|seagrass,PL_aerial|sand,G,0.7187994248741912,8.421228192826023e-93,428,325
+class vs class (PL),PL_aerial|seagrass,PL_aerial|sand,B,0.29388928828181166,1.3826977316440146e-14,428,325
+class vs class (PL),PL_aerial|seagrass,PL_aerial|sand,depth,0.40736980410893453,1.7350070578849383e-27,416,322
+train vs test (pc),PL_spot6|train,PL_spot6|test,R,0.03413845412277566,3.1510838125896476e-73,357293,90000
+train vs test (pc),PL_spot6|train,PL_spot6|test,G,0.03725503357499621,3.942402260593424e-87,357293,90000
+train vs test (pc),PL_spot6|train,PL_spot6|test,B,0.025504249857804195,4.680867204740253e-41,357293,90000
+train vs test (pc),PL_spot6|train,PL_spot6|test,depth,0.022335807005132158,6.064927751418617e-153,1779960,438638
+labelled pool vs unlabelled,PL_spot6|train,PL_spot6|none,R,0.38999320052822395,0.0,357293,2529603
+labelled pool vs unlabelled,PL_spot6|train,PL_spot6|none,G,0.3771104999307155,0.0,357293,2529603
+labelled pool vs unlabelled,PL_spot6|train,PL_spot6|none,B,0.3625521516113159,0.0,357293,2529603
+labelled pool vs unlabelled,PL_spot6|train,PL_spot6|none,depth,0.9137671804591119,0.0,1779960,122830
+class vs class (PL),PL_spot6|seagrass,PL_spot6|sand,R,0.5330852659513096,1.5140473300638522e-48,428,324
+class vs class (PL),PL_spot6|seagrass,PL_spot6|sand,G,0.4951251874927887,1.263022902926959e-41,428,324
+class vs class (PL),PL_spot6|seagrass,PL_spot6|sand,B,0.5084804430598823,5.431420469988733e-44,428,324
+class vs class (PL),PL_spot6|seagrass,PL_spot6|sand,depth,0.405021687608997,3.502376520753179e-27,418,321
+train vs test (pc),PL_s2|train,PL_s2|test,R,0.033444227309386454,1.3442510873531734e-25,128952,32400
+train vs test (pc),PL_s2|train,PL_s2|test,G,0.039093150939884636,8.045008892136889e-35,128952,32400
+train vs test (pc),PL_s2|train,PL_s2|test,B,0.029313698120230824,9.171686752088555e-20,128952,32400
+train vs test (pc),PL_s2|train,PL_s2|test,depth,0.015561409207682148,2.676242214334e-27,639274,159635
+labelled pool vs unlabelled,PL_s2|train,PL_s2|none,R,0.3030466057842523,0.0,128952,912384
+labelled pool vs unlabelled,PL_s2|train,PL_s2|none,G,0.3524919387287871,0.0,128952,912384
+labelled pool vs unlabelled,PL_s2|train,PL_s2|none,B,0.35972309133525365,0.0,128952,912384
+labelled pool vs unlabelled,PL_s2|train,PL_s2|none,depth,0.9131783780498792,0.0,639274,44320
+class vs class (PL),PL_s2|seagrass,PL_s2|sand,R,0.5027466967357678,6.2654095353256246e-43,427,324
+class vs class (PL),PL_s2|seagrass,PL_s2|sand,G,0.4745496862983202,4.2524824978303827e-38,427,324
+class vs class (PL),PL_s2|seagrass,PL_s2|sand,B,0.5317966287911643,2.9047025924942735e-48,427,324
+class vs class (PL),PL_s2|seagrass,PL_s2|sand,depth,0.4083243469925713,1.418759103842366e-27,416,321
+AN vs PL (all px),AN_aerial,PL_aerial,R,0.46810604589766497,0.0,60796,3253414
+AN vs PL (all px),AN_aerial,PL_aerial,G,0.7091061589032819,0.0,60796,3253414
+AN vs PL (all px),AN_aerial,PL_aerial,B,0.8385663531470176,0.0,60796,3253414
+AN vs PL (all px),AN_aerial,PL_aerial,depth,0.4542820136786094,0.0,57413,4486647
+AN vs PL (seagrass px),AN_aerial|seagrass,PL_aerial|seagrass,R,0.8162125772216062,4.6435764869367004e-64,118,428
+AN vs PL (seagrass px),AN_aerial|seagrass,PL_aerial|seagrass,G,0.4828924441628386,3.5452820465200616e-20,118,428
+AN vs PL (seagrass px),AN_aerial|seagrass,PL_aerial|seagrass,B,0.8573974338666245,1.207852086150241e-72,118,428
+AN vs PL (seagrass px),AN_aerial|seagrass,PL_aerial|seagrass,depth,,,1,416
+AN vs PL (sand px),AN_aerial|sand,PL_aerial|sand,R,0.5916072545340838,4.264506148442053e-46,246,325
+AN vs PL (sand px),AN_aerial|sand,PL_aerial|sand,G,0.7951969981238274,6.0593218924748606e-89,246,325
+AN vs PL (sand px),AN_aerial|sand,PL_aerial|sand,B,0.983739837398374,2.252072657118927e-158,246,325
+AN vs PL (sand px),AN_aerial|sand,PL_aerial|sand,depth,0.8888888888888888,1.2038959374012372e-08,9,322
+AN vs PL (all px),AN_spot6,PL_spot6,R,0.5532733380183376,0.0,1156500,2976896
+AN vs PL (all px),AN_spot6,PL_spot6,G,0.26414967380502763,0.0,1156500,2976896
+AN vs PL (all px),AN_spot6,PL_spot6,B,0.8120544933640237,0.0,1156500,2976896
+AN vs PL (all px),AN_spot6,PL_spot6,depth,0.6042552667657614,0.0,54196,2341428
+AN vs PL (seagrass px),AN_spot6|seagrass,PL_spot6|seagrass,R,0.42126168224299065,1.7078968103691867e-15,120,428
+AN vs PL (seagrass px),AN_spot6|seagrass,PL_spot6|seagrass,G,0.2426791277258567,2.4134182395831663e-05,120,428
+AN vs PL (seagrass px),AN_spot6|seagrass,PL_spot6|seagrass,B,0.9439252336448598,6.458544431889428e-97,120,428
+AN vs PL (seagrass px),AN_spot6|seagrass,PL_spot6|seagrass,depth,0.9023125996810207,3.7732148123940764e-84,120,418
+AN vs PL (sand px),AN_spot6|sand,PL_spot6|sand,R,0.572620140801959,1.4268240576138154e-42,242,324
+AN vs PL (sand px),AN_spot6|sand,PL_spot6|sand,G,0.16059585756555453,0.0013467102858132586,242,324
+AN vs PL (sand px),AN_spot6|sand,PL_spot6|sand,B,0.7414804611774308,6.690511366482896e-75,242,324
+AN vs PL (sand px),AN_spot6|sand,PL_spot6|sand,depth,0.8976468165083288,1.23864608718943e-118,242,321
+AN vs PL (all px),AN_s2,PL_s2,R,0.9632814997901871,0.0,416048,1073736
+AN vs PL (all px),AN_s2,PL_s2,G,0.9421003262437917,0.0,416048,1073736
+AN vs PL (all px),AN_s2,PL_s2,B,0.9360280606478693,0.0,416048,1073736
+AN vs PL (all px),AN_s2,PL_s2,depth,0.6004696394780024,0.0,19769,843229
+AN vs PL (seagrass px),AN_s2|seagrass,PL_s2|seagrass,R,1.0,1.052173676552601e-122,118,427
+AN vs PL (seagrass px),AN_s2|seagrass,PL_s2|seagrass,G,1.0,1.052173676552601e-122,118,427
+AN vs PL (seagrass px),AN_s2|seagrass,PL_s2|seagrass,B,1.0,1.052173676552601e-122,118,427
+AN vs PL (seagrass px),AN_s2|seagrass,PL_s2|seagrass,depth,0.9297995436766623,1.165230404345118e-90,118,416
+AN vs PL (sand px),AN_s2|sand,PL_s2|sand,R,0.9625,1.3376423341367848e-144,240,324
+AN vs PL (sand px),AN_s2|sand,PL_s2|sand,G,0.9625,1.3376423341367848e-144,240,324
+AN vs PL (sand px),AN_s2|sand,PL_s2|sand,B,0.9885802469135803,1.251609513907638e-158,240,324
+AN vs PL (sand px),AN_s2|sand,PL_s2|sand,depth,0.8979750778816199,5.722058680484521e-118,240,321

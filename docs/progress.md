@@ -166,6 +166,17 @@ bottom.
   B − A test F1 −0.003 / −0.014 (mean −0.009), precision mean −0.023, recall +0.014: **not adopted**.
   `experiments/seagrassmapper_comparison/README.md` section 5.
 
+### MagicBathyNet vs fAIr z23 (2026-12-06)
+- [x] Distribution review of MagicBathyNet (Zenodo 16753753): inventory, splits, class breakdown, image and depth
+  statistics, KS (train/test, labelled/unlabelled, area vs area, class vs class), spatial leakage, chips. Findings:
+  point labels (about 1,450 px in total), random splits with every test chip touching a train chip, 1,126 black Puck
+  Lagoon aerial images, depth outliers up to +64 m, one corrupt and one missing label file.
+  `experiments/magicbathynet_comparison/README.md`.
+- [x] Comparison with `fair_v2_z23` using the SeagrassMapper method (raw, resolution, histogram match, per-chip
+  standardise), overall and per area, with depth bands. Decision: **not used** for z23 (13.5x resolution gap, point
+  labels, seagrass gap larger than SeagrassMapper's for Agia Napa; Puck Lagoon close only when depths are pooled).
+  `experiments/magicbathynet_comparison/compare_fair_z23*/README.md`.
+
 ### Design notes
 - The ONNX graph takes fixed 256 px windows with a dynamic batch: the UPerNet pyramid pooling exports only for a
   static size, and its scales are (1, 2, 4, 8) instead of (1, 2, 3, 6) so that they divide the 8 x 8 deepest map.

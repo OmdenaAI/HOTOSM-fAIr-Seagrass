@@ -1,0 +1,7 @@
+area,mod,dup_groups,chips_in_dup_groups,largest_group,all_zero_images,example
+AN,aerial,0,0,0,0,
+AN,spot6,0,0,0,0,
+AN,s2,0,0,0,0,
+PL,aerial,1,1126,1126,1126,"[1000, 1001, 1002, 1003, 1004, 1046]"
+PL,spot6,0,0,0,0,
+PL,s2,0,0,0,0,

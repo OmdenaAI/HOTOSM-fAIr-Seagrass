@@ -12,6 +12,7 @@ U-Net on validation, uses openly licensed weights and already exports to ONNX fo
 | `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
 | `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
 | `notebooks/pretrain_sm_finetune_z23.ipynb` | Zoom 23, small data: picks 100 `fair_v2_z23` train chips (stratified by seagrass share), then trains UPerNet + ConvNeXt V2-Tiny on them twice, from ImageNet (arm A) and after pretraining on SeagrassMapper (`data_prep/prepare_seagrassmapper.py`, arm B); both scored on the full validation and test sets like the z23 baselines, B minus A = the effect of pretraining. Result: not adopted (see Findings) |
+| `magicbathynet_comparison/` | Distribution review of MagicBathyNet (Agrafiotis et al. 2024; Agia Napa and Puck Lagoon; aerial, SPOT-6, Sentinel-2) and its comparison with fAIr z23: overall, Puck Lagoon only, Agia Napa only. Result: not a usable z23 source (see Findings) |
 | `notebooks/evaluate_seagrass_colab.ipynb` | Scores all three models in one workflow: the ONNX export of each (UPerNet ImageNet, U-Net, UPerNet DINOv3) on the same validation and test chips, threshold chosen on validation, one comparison table |
 | `comparison_all_models.json` | The output of `evaluate_seagrass_colab.ipynb`: the summary table and full threshold sweeps for all three models |
 | `unet_run/history.json`, `dinov3_run/history.json` | Loss, validation IoU and F1 per epoch, and the best epoch |
@@ -108,6 +109,12 @@ scored with the same evaluation.
   drone data, then fine-tuned on 100 `fair_v2_z23` chips, scored below the same model from ImageNet on both subsets
   tried (test F1 −0.003 and −0.014, precision −0.014 and −0.032). Not adopted. Details and scores:
   `seagrassmapper_comparison/README.md` section 5 and `seagrassmapper_comparison/pretrain_finetune_z23/`.
+- **MagicBathyNet is not a usable source for fAIr z23:** its seabed labels are single-pixel points (about 1,450 in
+  total, median 1 per Puck Lagoon chip). Its finest imagery (aerial, 25 cm) is 13.5x coarser than z23: one fAIr chip
+  is 19x19 aerial pixels. Raw seagrass pixels do not overlap fAIr (KS D 1.00 in red). After colour alignment, the
+  seagrass gap is 0.27-0.91 for Agia Napa and 0.04-0.24 for Puck Lagoon (aerial); Puck Lagoon satellite data matches
+  only when depths are pooled (0.16-0.87 per depth band). Not tried as pretraining. Details:
+  `magicbathynet_comparison/README.md` and its `compare_fair_z23*/README.md`.
 - **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 
 ## Practical fixes made during the runs

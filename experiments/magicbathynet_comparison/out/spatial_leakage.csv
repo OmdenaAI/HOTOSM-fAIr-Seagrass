@@ -1,0 +1,19 @@
+area,mod,task,test_chips,test_overlapping_a_train_chip,test_touching_a_train_chip(edge/corner),median_dist_to_nearest_train_m,max_dist_to_nearest_train_m
+AN,aerial,pixel_class,7,0,7.0,180.0,180.0
+AN,aerial,bathymetry,7,0,7.0,180.0,180.0
+AN,aerial,all chips,41,0,,180.0,
+AN,spot6,pixel_class,7,0,7.0,180.0,180.0
+AN,spot6,bathymetry,7,0,7.0,180.0,180.0
+AN,spot6,all chips,1285,0,,180.0,
+AN,s2,pixel_class,7,0,7.0,180.0,180.0
+AN,s2,bathymetry,7,0,7.0,180.0,180.0
+AN,s2,all chips,1285,0,,180.0,
+PL,aerial,pixel_class,100,0,93.0,180.0,648.9992295835181
+PL,aerial,bathymetry,396,0,396.0,180.0,254.55844122715712
+PL,aerial,all chips,3314,0,,180.0,
+PL,spot6,pixel_class,100,0,88.0,180.0,648.9992295835181
+PL,spot6,bathymetry,572,0,572.0,180.0,254.55844122715712
+PL,spot6,all chips,3314,0,,180.0,
+PL,s2,pixel_class,100,0,93.0,180.0,648.9992295835181
+PL,s2,bathymetry,566,0,566.0,180.0,254.55844122715712
+PL,s2,all chips,3314,0,,180.0,
