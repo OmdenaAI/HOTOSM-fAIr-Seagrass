@@ -180,7 +180,7 @@ The agreed rule was to download Sandsund (9.4 GB) and Juvika (24.4 GB) only if B
 
 B wins the test it was designed for and the texture comparison. It does not make MASSIMAL closer to fAIr overall. Juvika and Sandsund each have one date, so B's advantage (consistency across dates) would show up as consistency across sites in the Olbergholmen → Bodø split. That is exactly what the held-out test needs.
 
-**Decision (2026-12-07):** B is the colour option to carry forward, always with per-image or per-chip normalisation. The Sandsund (9.4 GB) and Juvika (24.4 GB) cubes are **not downloaded in Task 1**. Building B for Bodø belongs to the data preparation for Task 2 (pretraining), a separate ticket. Until then, the Olbergholmen → Bodø train/test baseline is not run, and the 37 GB of Olbergholmen cubes are kept.
+**Decision (2026-12-07):** B is the colour option to carry forward, always with per-image or per-chip normalisation. The Sandsund (9.4 GB) and Juvika (24.4 GB) cubes are **not downloaded in Task 1**. Building B for Bodø belongs to the data preparation for Task 2, a separate ticket: pretraining on MASSIMAL, then fine-tuning and evaluation on fAIr z23. The 37 GB of Olbergholmen cubes are kept.
 
 ## 7. Reproducing
 

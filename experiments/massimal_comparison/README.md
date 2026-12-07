@@ -3,9 +3,14 @@
 This folder reviews the distribution of the **MASSIMAL** hyperspectral annotation dataset (Skjelvareid et al., NIRD [10.11582/2025.00041](https://doi.org/10.11582/2025.00041), CC-BY 4.0; docs [mh-skjelvareid/massimal-dataset](https://github.com/mh-skjelvareid/massimal-dataset)).
 
 - **Location:** in the repo this folder is `experiments/massimal_comparison/`, with `build_massimal_seagrass_masks.py` and `check_massimal_hsi_vs_masks.py` next to the other scripts. It was built locally as `Downloads/fairr/massimal_analysis/` with those two scripts one level up; the commands in section 10 use that local layout.
-- **Data used:** only the `rgb_images` from the seven `*_hsi_annotation.zip` files (221 annotated images), their COCO JSON, and the seagrass masks from `../build_massimal_seagrass_masks.py`. No hyperspectral cubes, because fAIr is RGB.
+- **Data used:** the distribution review (sections 1–8) uses only the `rgb_images` from the seven `*_hsi_annotation.zip` files (221 annotated images), their COCO JSON, and the seagrass masks from `build_massimal_seagrass_masks.py`; no hyperspectral cubes. The A vs B comparison (section 9) also uses the Olbergholmen radiance cubes (`larvik_olbergholmen_hsi.zip`, 27 annotated images, 37 GB), to build RGB from fixed bands.
 - **Masks:** 1 = seagrass (COCO "Zostera marina" or "Seagrass"), 0 = any other annotated class, 255 = not annotated. The masks were built from COCO, not from the colour PNGs, because the PNGs give "Algae", "Seagrass" and "Zostera marina" the same colour.
 - **Groups:** site × date (7 surveys), plus the proposed split. **train** = Olbergholmen 2021 + 2023 + Kongsbakkebukta; **test** = Bodø (Juvika + Sandsund). Smøla and Vega are in neither.
+
+**Task 1 decision:**
+- **MASSIMAL is usable for fAIr z23 pretraining only,** prepared as option B (RGB from the radiance cubes at fixed bands, one scale) with per-chip normalisation (section 9).
+- **It is not enough on its own:** about 6 M seagrass pixels at 3 sites (Olbergholmen, Juvika, Sandsund), and seagrass separates poorly from other vegetation (per-chip standardised KS D 0.12–0.16, against 0.27–0.33 in fAIr).
+- **Option A (the annotation RGB images) can't be used:** each image is stretched differently, and its pixels don't follow the radiance (r 0.2–0.6), so normalisation can't make it consistent.
 
 **Main findings:**
 1. **Seagrass data is small:** 49 images at 3 sites hold all of it. In test, 90.7% of pixels are unannotated, and Sandsund annotates only 6.5% of its valid pixels.
@@ -227,6 +232,8 @@ The dataset readme says each RGB image was made from 3 hyperspectral bands, "wit
 
 ## 8. Implications for the fAIr comparison and the split
 
+The train/test split (Olbergholmen + Kongsbakkebukta vs Bodø) is a reference for Task 2. No model was trained or evaluated on it in this task; points 2–5 are notes for whoever uses it.
+
 1. **Compare colour only after normalising it.** Raw MASSIMAL RGB isn't on the same scale as fAIr orthophoto RGB, or even across MASSIMAL surveys. The fAIr z23 comparison uses two colour options. **A** is these annotation RGB images, normalised (per-image or per-chip standardisation, or histogram matching to fAIr). **B** is true-colour RGB built from the radiance cubes at fixed bands with one fixed scale (section 9).
 2. **Leave Smøla out of RGB training** (its red channel is absent). It isn't in the proposed split anyway.
 3. **Rethink Kongsbakkebukta in train.** It adds no seagrass, and its "other" is 51% generic "Algae", a class that test lacks. It roughly triples the train negatives with a class mix unlike test. It is worth training with and without it.
@@ -245,7 +252,7 @@ See `compare_fair_z23/README.md`. On Olbergholmen, true-colour RGB from the radi
 - **Against fAIr:** B seagrass is closer per date (10 of 12 cells; worst 0.20 vs 0.40) and its texture is closer, but pooled distances are similar.
 - **A is not a stretched B:** per-pixel correlation with the radiance bands is only r 0.2–0.6, because A is made from glint-corrected radiance. So the review's stretch findings (section 7) can't be undone by normalising A.
 
-**Decision:** B, normalised per image or per chip, is the colour option to carry forward. Building B for Bodø (Sandsund + Juvika cubes, 34 GB) is part of Task 2 (pretraining) data preparation; the train/test baseline waits for it.
+**Decision:** B, normalised per image or per chip, is the colour option to carry forward. Building B for Bodø (Sandsund + Juvika cubes, 34 GB) is part of Task 2 data preparation. Task 2 pretrains on MASSIMAL, then fine-tunes and evaluates on fAIr z23.
 
 ## 10. Reproducing this analysis
 
