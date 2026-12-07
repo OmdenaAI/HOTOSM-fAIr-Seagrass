@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from conftest import COARSE_NAME, write_labels
-from ss_hot.dataset import BACKGROUND, SEAGRASS, LabelSource, fit_tile, scale_pair, spatial_split
+from ss_hot.dataset import BACKGROUND, IGNORE, SEAGRASS, LabelSource, fit_tile, scale_pair, spatial_split
 from ss_hot.params import MODEL_GSD_M, PreprocessParams
 from ss_hot.tiles import chip_scale
 
@@ -26,6 +26,24 @@ def test_masks_are_drawn_at_the_scaled_size(write_chip, tmp_path):
     assert mask[:128, :128].min() == SEAGRASS and mask[130:, :].max() == 0 and mask[:, 130:].max() == 0
     half = source.mask(chip, 64, 64)  # drawn at the scaled size, so edges stay sharp
     assert half[:32, :32].min() == SEAGRASS and half[33:, 33:].max() == 0
+
+
+def test_ignore_polygons_are_drawn_as_255_on_top_of_seagrass(write_chip, tmp_path):
+    chip = write_chip(folder=tmp_path / "chips")
+    labels = tmp_path / "labels.geojson"
+    write_labels(labels, [(0, 0, 128, 128)], ignore=[(64, 0, 256, 64)])
+    mask = LabelSource.from_path(labels).mask(chip, 256, 256)
+    assert set(np.unique(mask)) == {BACKGROUND, SEAGRASS, IGNORE}
+    assert (mask[:64, 64:] == IGNORE).all()  # ignore wins where it overlaps seagrass
+    assert (mask[64:128, :128] == SEAGRASS).all() and (mask[:64, :64] == SEAGRASS).all()
+    assert (mask[130:, 130:] == BACKGROUND).all()
+
+
+def test_labels_without_ignore_polygons_stay_0_1(fair_dataset):
+    chips, labels, names = fair_dataset
+    source = LabelSource.from_path(labels)
+    assert source.values is None
+    assert set(np.unique(source.mask(chips / names[0], 256, 256))) <= {BACKGROUND, SEAGRASS}
 
 
 def test_a_chip_without_georeferencing_is_refused(write_chip, tmp_path):

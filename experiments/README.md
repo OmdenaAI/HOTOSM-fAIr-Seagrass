@@ -120,8 +120,9 @@ scored with the same evaluation.
   KS D 0.41-0.68). True-colour RGB built from the cubes at fixed bands (640/550/460 nm, one scale for all images),
   then normalised, cuts that under every normalisation: per-image 0.12-0.16 (annotation RGB 0.24-0.40), histogram
   match 0.06-0.14 (0.20-0.38), per-chip 0.08-0.14 (0.15-0.23). Against fAIr z23 it is
-  closer per date (10 of 12 cells) and in texture, similar when pooled. Carried forward; building it for Bodø
-  (Sandsund + Juvika cubes) is Task 2 (pretraining) data preparation. Details:
+  closer per date (10 of 12 cells) and in texture, similar when pooled. Carried forward to Task 2 (pretrain on MASSIMAL,
+  fine-tune on fAIr z23): `data_prep/prepare_massimal.py` builds the pretraining set (`data_prep/README.md` section 8)
+  and `notebooks/pretrain_massimal_finetune_z23.ipynb` runs it; results pending. Details:
   `massimal_comparison/README.md` and `massimal_comparison/compare_fair_z23/README.md`.
 - **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 

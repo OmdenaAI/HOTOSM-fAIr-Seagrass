@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from .dataset import SEAGRASS, LabelSource, list_chip_paths, load_label_source, scale_pair
+from .dataset import IGNORE, SEAGRASS, LabelSource, list_chip_paths, load_label_source, scale_pair
 from .params import WINDOW_PX, PreprocessParams, parse_preprocess_params
 from .preprocess import stitch_grid, to_windows
 
@@ -24,14 +24,18 @@ DEFAULT_THRESHOLDS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 
 
 def pixel_counts(probability: np.ndarray, truth: np.ndarray, thresholds: Sequence[float]) -> np.ndarray:
-    """`(len(thresholds), 3)` counts of true positive, false positive and false negative pixels at each threshold."""
+    """`(len(thresholds), 3)` counts of true positive, false positive and false negative pixels at each threshold.
+
+    `IGNORE` pixels (not annotated) count nowhere.
+    """
     is_seagrass = truth == SEAGRASS
+    is_background = (truth != SEAGRASS) & (truth != IGNORE)
     counts = np.zeros((len(thresholds), 3), dtype=np.int64)
     for row, threshold in enumerate(thresholds):
         predicted = probability >= threshold
         counts[row] = (
             (predicted & is_seagrass).sum(),
-            (predicted & ~is_seagrass).sum(),
+            (predicted & is_background).sum(),
             (~predicted & is_seagrass).sum(),
         )
     return counts

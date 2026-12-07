@@ -187,8 +187,22 @@ bottom.
   normalisation, lower than A under each method (D per-image 0.12-0.16 vs 0.24-0.40, histogram match 0.06-0.14 vs
   0.20-0.38, per-chip 0.08-0.14 vs 0.15-0.23); raw radiance is not (no 2021 irradiance). Decision: **B, normalised, is
   carried forward**. `experiments/massimal_comparison/compare_fair_z23/README.md`.
-- [ ] Bodø cubes (Sandsund + Juvika) and B for them: Task 2 data preparation. Task 2 pretrains on MASSIMAL (option B,
-  per-chip normalised), then fine-tunes and evaluates on `fair_v2_z23`; there is no Olbergholmen → Bodø baseline.
+
+### Task 2: pretrain on MASSIMAL, fine-tune and evaluate on fAIr z23
+Task 2 pretrains on MASSIMAL (option B, per-chip normalised), then fine-tunes and evaluates on `fair_v2_z23`; there is
+no Olbergholmen → Bodø baseline.
+- [x] Library: labels may hold `"label": "ignore"` polygons (255 = not annotated), left out of the loss and of the
+  precision / recall / IoU counts (`dataset.py`, `train.py`, `evaluate.py`; tests in `test_dataset.py`,
+  `test_model.py`, `test_evaluate.py`). fAIr labels have none, so fAIr training and scoring are unchanged.
+- [x] `data_prep/check_massimal_alignment.py`: masks line up with the cube bands for Olbergholmen 2021 / 2023 and
+  Bodø (Sandsund 2021, Juvika 2022): 49 of 49 images.
+- [x] `data_prep/prepare_massimal.py`: option B at 1.85 cm, 256 px tiles, per-chip normalisation to fAIr chip
+  statistics, 1 / 0 / 255 labels (generic `Algae` also 255, `--ignore-class Algae` in the mask builder), split by
+  source image. All four surveys: 1,193 train / 376 validation tiles, 18.9 M / 3.0 M seagrass px; mask check 1.0.
+  Zipped for Colab as `MASSIMAL_prepared_z23.zip` (180 MB). `data_prep/README.md` section 8.
+- [x] `experiments/notebooks/pretrain_massimal_finetune_z23.ipynb`: pretrain on MASSIMAL, fine-tune on 100 fAIr z23
+  chips, against ImageNet only (same protocol as SeagrassMapper). CPU smoke test of both stages passed.
+- [ ] Run the notebook on Colab and record the results.
 
 ### Design notes
 - The ONNX graph takes fixed 256 px windows with a dynamic batch: the UPerNet pyramid pooling exports only for a

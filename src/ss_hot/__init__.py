@@ -1,7 +1,7 @@
 """`ss-hot`: HOT fAIr seagrass semantic segmentation helpers (UPerNet on a ConvNeXt-Tiny encoder)."""
 
 from .augment import augment_chip_and_mask
-from .dataset import BACKGROUND, SEAGRASS, LabelSource, scale_pair
+from .dataset import BACKGROUND, IGNORE, SEAGRASS, LabelSource, scale_pair
 from .decode import DecodeParams, decode_polygons
 from .params import (
     AugmentParams,
@@ -34,6 +34,7 @@ __all__ = [
     "LabelSource",
     "scale_pair",
     "BACKGROUND",
+    "IGNORE",
     "SEAGRASS",
     # training-time augmentation (every step is off by default)
     "augment_chip_and_mask",

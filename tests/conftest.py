@@ -78,17 +78,19 @@ def lon_lat(col: float, row: float) -> list[float]:
     )
 
 
-def write_labels(path, boxes: list[tuple[float, float, float, float]]) -> None:
-    """A labels GeoJSON (EPSG:4326) with one seagrass rectangle per `(col0, row0, col1, row1)` box, in pixels."""
+def write_labels(
+    path, boxes: list[tuple[float, float, float, float]], ignore: list[tuple[float, float, float, float]] = ()
+) -> None:
+    """A labels GeoJSON (EPSG:4326) with one seagrass rectangle per `(col0, row0, col1, row1)` box, in pixels, and one
+    not-annotated (`"label": "ignore"`) rectangle per `ignore` box."""
     features = []
-    for c0, r0, c1, r1 in boxes:
+    for box, properties in [(b, {"seamark:type": "seagrass"}) for b in boxes] + [
+        (b, {"label": "ignore"}) for b in ignore
+    ]:
+        c0, r0, c1, r1 = box
         ring = [lon_lat(c0, r0), lon_lat(c1, r0), lon_lat(c1, r1), lon_lat(c0, r1), lon_lat(c0, r0)]
         features.append(
-            {
-                "type": "Feature",
-                "properties": {"seamark:type": "seagrass"},
-                "geometry": {"type": "Polygon", "coordinates": [ring]},
-            }
+            {"type": "Feature", "properties": properties, "geometry": {"type": "Polygon", "coordinates": [ring]}}
         )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"type": "FeatureCollection", "features": features}))

@@ -4,6 +4,10 @@ The fAIr layout: georeferenced RGB GeoTIFF chips `OAM-<x>-<y>-<z>.tif` and one `
 (`LabelSource`). Each chip's labels become a `uint8` mask of `BACKGROUND` (0) and `SEAGRASS` (1), drawn at the size of
 the chip scaled exactly as at serving time (`scale_pair`); a chip at the training zoom is not resampled. One chip is
 one training sample (`fit_tile`).
+
+A feature with the property `"label": "ignore"` is drawn as `IGNORE` (255) on top: pixels that are not annotated, which
+the loss and the scores skip. fAIr labels have no such features, so their masks stay 0/1. Sparsely annotated
+pretraining sets (MASSIMAL, `data_prep/prepare_massimal.py`) use it.
 """
 
 import json
@@ -22,7 +26,8 @@ from .preprocess import read_chip, scale_rgb
 from .tiles import OAM_TILE_RE, chip_scale
 
 CHIP_PATTERNS = ("*.tif", "*.tiff", "*.png", "*.jpg", "*.jpeg")
-BACKGROUND, SEAGRASS = 0, 1
+BACKGROUND, SEAGRASS, IGNORE = 0, 1, 255
+IGNORE_LABEL = "ignore"  # feature property `label` that marks a not-annotated polygon
 
 
 def list_chip_paths(root: str | Path, names: Sequence[str] | None = None) -> list[Path]:
@@ -80,26 +85,36 @@ def _find_labels_geojson(labels: str | Path) -> Path:
 
 def read_label_polygons(labels_geojson: str | Path) -> tuple[list[list[np.ndarray]], str]:
     """The polygons of a GeoJSON (a multipolygon gives one per part) as ring lists, plus the file's CRS name."""
+    polygons, _, crs = read_label_features(labels_geojson)
+    return polygons, crs
+
+
+def read_label_features(labels_geojson: str | Path) -> tuple[list[list[np.ndarray]], list[int], str]:
+    """Like `read_label_polygons`, plus each polygon's mask value: `IGNORE` for `"label": "ignore"`, else `SEAGRASS`."""
     collection = json.loads(Path(labels_geojson).read_text(encoding="utf-8"))
     if not isinstance(collection, dict) or collection.get("type") != "FeatureCollection":
         raise ValueError("labels file must be a GeoJSON FeatureCollection")
     polygons: list[list[np.ndarray]] = []
+    values: list[int] = []
     for feature in collection.get("features") or []:
         geometry = feature.get("geometry") if isinstance(feature, dict) else None
         if not isinstance(geometry, dict):
             continue
+        properties = feature.get("properties") or {}
+        value = IGNORE if isinstance(properties, dict) and properties.get("label") == IGNORE_LABEL else SEAGRASS
         parts = {"Polygon": [geometry.get("coordinates")], "MultiPolygon": geometry.get("coordinates")}.get(
             geometry.get("type"), []
         )
         for rings in parts or []:
             if rings:
                 polygons.append([np.asarray(ring, dtype=float)[:, :2] for ring in rings])
+                values.append(value)
     crs = (
         collection.get("crs", {}).get("properties", {}).get("name")
         if isinstance(collection.get("crs"), dict)
         else None
     )
-    return polygons, crs or "EPSG:4326"
+    return polygons, values, crs or "EPSG:4326"
 
 
 @dataclass
@@ -112,13 +127,14 @@ class LabelSource:
 
     polygons: list[list[np.ndarray]]
     crs: str = "EPSG:4326"
+    values: list[int] | None = None  # mask value per polygon (`SEAGRASS` or `IGNORE`); None = all `SEAGRASS`
     _projected: dict = field(default_factory=dict, repr=False)
 
     @classmethod
     def from_path(cls, labels: str | Path) -> "LabelSource":
         """A `.geojson` file, or a folder holding exactly one."""
-        polygons, crs = read_label_polygons(_find_labels_geojson(labels))
-        return cls(polygons=polygons, crs=crs)
+        polygons, values, crs = read_label_features(_find_labels_geojson(labels))
+        return cls(polygons=polygons, crs=crs, values=values if IGNORE in values else None)
 
     def _in_crs(self, crs: Any) -> tuple[list[list[np.ndarray]], np.ndarray]:
         key = str(crs)
@@ -132,7 +148,10 @@ class LabelSource:
         return self._projected[key]
 
     def mask(self, chip_path: str | Path, height: int, width: int) -> np.ndarray:
-        """The seagrass mask of a georeferenced chip, drawn at `(height, width)` (the scaled chip)."""
+        """The mask of a georeferenced chip, drawn at `(height, width)` (the scaled chip).
+
+        Seagrass polygons are drawn first and ignore polygons last, so a pixel in both is ignored.
+        """
         import rasterio
 
         with rasterio.open(chip_path) as src:
@@ -147,10 +166,9 @@ class LabelSource:
             & (bounds[:, 1] <= north)
             & (bounds[:, 3] >= south)
         )
-        shapes = [
-            ({"type": "Polygon", "coordinates": [ring.tolist() for ring in polygons[i]]}, SEAGRASS)
-            for i in np.flatnonzero(near)
-        ]
+        values = self.values or [SEAGRASS] * len(polygons)
+        order = sorted(np.flatnonzero(near), key=lambda i: values[i] == IGNORE)  # ignore drawn last, on top
+        shapes = [({"type": "Polygon", "coordinates": [ring.tolist() for ring in polygons[i]]}, values[i]) for i in order]
         if not shapes:
             return np.zeros((height, width), dtype=np.uint8)
         transform = Affine(

@@ -20,7 +20,7 @@ import numpy as np
 import torch
 import torch.nn.functional as functional
 
-from .dataset import SEAGRASS, LabelSource
+from .dataset import IGNORE, SEAGRASS, LabelSource
 from .export import build_model
 from .model import encoder_stage_modules
 from .params import ENCODER_STAGES, PreprocessParams, TrainParams
@@ -122,11 +122,16 @@ def lr_schedule(optimizer: Any, total_steps: int, warmup_steps: int, cosine: boo
 
 
 def loss_parts(logits: torch.Tensor, mask: torch.Tensor) -> dict[str, torch.Tensor]:
-    """Binary cross-entropy and Dice loss of `(B, 1, H, W)` logits against a `(B, H, W)` 0/1 mask."""
+    """Binary cross-entropy and Dice loss of `(B, 1, H, W)` logits against a `(B, H, W)` 0/1 mask.
+
+    `IGNORE` pixels (255, not annotated) are left out of both terms. A mask without them gives exactly the plain loss.
+    """
     target = (mask == SEAGRASS).float()
+    valid = (mask != IGNORE).float()
     logits = logits[:, 0].float()
-    bce = functional.binary_cross_entropy_with_logits(logits, target)
-    probability = torch.sigmoid(logits)
+    per_pixel = functional.binary_cross_entropy_with_logits(logits, target, reduction="none")
+    bce = (per_pixel * valid).sum() / valid.sum().clamp(min=1.0)
+    probability = torch.sigmoid(logits) * valid
     overlap = (probability * target).sum()
     dice = 1.0 - (2.0 * overlap + DICE_SMOOTHING) / (probability.sum() + target.sum() + DICE_SMOOTHING)
     return {"bce": bce, "dice": dice}
@@ -200,8 +205,9 @@ def _evaluate_epoch(model, loader, device, cfg: TrainParams, threshold: float = 
         losses.append(float((parts["bce"] + cfg.dice_weight * parts["dice"]).cpu()))
         predicted = torch.sigmoid(logits[:, 0]) >= threshold
         truth = masks == SEAGRASS
+        background = (masks != SEAGRASS) & (masks != IGNORE)
         tp += int((predicted & truth).sum())
-        fp += int((predicted & ~truth).sum())
+        fp += int((predicted & background).sum())
         fn += int((~predicted & truth).sum())
     iou = tp / (tp + fp + fn) if (tp + fp + fn) else 0.0
     f1 = 2 * tp / (2 * tp + fp + fn) if (tp + fp + fn) else 0.0

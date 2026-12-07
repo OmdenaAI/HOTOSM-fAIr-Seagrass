@@ -25,12 +25,15 @@ pooled chips ──(2) split_blocks.py──▶ fair_v2/  (train / validation / 
 | `mosaic_zoom.py` | Builds zoom-23 or zoom-22 datasets from the zoom-24 one |
 | `check_dataset.py` | Checks a dataset: names, zoom, size, georeference, split leakage, labels |
 | `prepare_seagrassmapper.py` | Turns SeagrassMapper (drone part) into a fAIr-layout pretraining set at the fAIr resolution (section 7) |
+| `check_massimal_alignment.py` | Checks that the MASSIMAL masks line up with the radiance-cube bands (option B), per image (section 8) |
+| `prepare_massimal.py` | Turns MASSIMAL (radiance cubes + COCO masks) into a fAIr-layout pretraining set: option B, per-chip normalised, 255 = not annotated (section 8) |
 | `fair_v2/splits.json` | The split the experiments use: every z24 chip name → `train` / `validation` / `test` / `buffer` |
 | `fair_v2/manifest.json` | How that split was made and its counts per split and per project |
 | `fair_v2/split_map.png` | Map of the split (made before project 55909 was removed, see below) |
 | `fair_v2/manifest_z22.json`, `manifest_z23.json` | Counts of the z22 and z23 datasets |
 | `split_map.py`, `fair_v2/split_map_z24.png`, `split_map_z23.png`, `split_map_z22.png` | Map of the split at each zoom (current data, 55909 removed) |
 | `../experiments/notebooks/train_z23_{upernet,unet,convnextv2}.ipynb` | Colab notebooks that train on `fair_v2_z23` with `model_gsd_m = 0.0184` |
+| `../experiments/notebooks/pretrain_massimal_finetune_z23.ipynb` | Colab notebook: pretrain on the MASSIMAL set, fine-tune on `fair_v2_z23`, score against fAIr-only (Task 2) |
 
 The data itself (about 0.1–1 GB per dataset) is **not in git**. Keep it under `data/` (git-ignored) or share it
 outside the repo. Run the scripts with the Python that has `numpy`, `Pillow` and
@@ -272,6 +275,14 @@ brightness/contrast/gamma ±0.2; zoom-in jitter up to 1.25; histogram matching t
 (p = 0.5); down-and-up resample up to ×5 (p = 0.3); blur or JPEG round trip (p = 0.3). No hue/saturation changes.
 Validation and test chips are never augmented.
 
+**Labels at training and scoring** (`dataset.py`, `train.py`, `evaluate.py`): masks are 0 = background and 1 = seagrass.
+A labels GeoJSON may also hold `"label": "ignore"` polygons, drawn as **255 = not annotated**. They are left out of the
+loss (cross-entropy and Dice) and of the precision / recall / IoU counts. fAIr labels have none, so fAIr training and
+scoring are unchanged; the sparsely annotated MASSIMAL pretraining set needs them (section 8).
+
+**Pretraining data goes through the same steps.** The MASSIMAL set is normalised when it is prepared (section 8), so
+nothing here changes for pretraining, fine-tuning or serving.
+
 ## 6. Postprocessing (probability → polygons), `src/ss_hot/decode.py`, `postprocess.py`
 
 The ONNX graph returns a seagrass probability per pixel (sigmoid already applied). Windows are stitched back into one
@@ -297,6 +308,10 @@ transform. `postprocess.py` orients the rings the GeoJSON way and writes one `Fe
 
 Pick the threshold on **validation** (`scripts/evaluate.py` sweeps 0.1–0.9), then apply the same value to test.
 Don't tune on test.
+
+**Pretraining changes only the weights.** A model pretrained on MASSIMAL or SeagrassMapper and fine-tuned on fAIr is
+exported, served and postprocessed exactly like a fAIr-only model, with the same `model_gsd_m` (`0.0184` at z23). Pick
+its threshold on fAIr validation as above.
 
 ## 7. SeagrassMapper pretraining set (`prepare_seagrassmapper.py`)
 
@@ -343,6 +358,76 @@ python data_prep/prepare_seagrassmapper.py <SeagrassMapper_dir> SeagrassMapper_p
 - **`--empty-keep 0.3`:** keeps 30% of the empty train tiles, if 63% empty is too much background.
 
 Then pretrain with `model_gsd_m = 0.0184` and fine-tune on `fair_v2_z23` with the same value.
+
+## 8. MASSIMAL pretraining set (`prepare_massimal.py`)
+
+Task 2 pretrains on [MASSIMAL](https://doi.org/10.11582/2025.00041) and fine-tunes and evaluates on `fair_v2_z23`.
+Task 1 (`experiments/massimal_comparison/README.md`) decided how MASSIMAL can be used: for z23 pretraining only, as
+**option B** (true colour from the radiance cubes at fixed bands), **normalised per chip**. Option A (the annotation
+RGB images) is not used: each image has its own colour stretch.
+
+What it does, per annotated image of the seagrass surveys (Olbergholmen 2021 and 2023, Sandsund 2021, Juvika 2022):
+1. **Colour:** the cube bands nearest 640 / 550 / 460 nm, as 16-bit radiance.
+2. **Labels:** 1 = seagrass (`Zostera marina` / `Seagrass`), 0 = another annotated class, **255 = not annotated** or
+   no data. Annotators drew only part of each image (about half of each kept tile is annotated), so the rest must
+   not count as background (section 5). The generic **`Algae` class is also 255**: in the MASSIMAL colour masks it
+   shares the seagrass colour and it is vaguer than the named algae classes (brown, green, red, rockweed), so it is
+   not trusted as a "not seagrass" example. All other classes (sand, rockweed, turf, mussels, deep water, ...) stay 0:
+   they are the negatives the model needs, and rockweed and algae are the ones that are hard to tell from seagrass.
+3. **Resolution:** each image goes from its own pixel size (3.4–5 cm, from the cube `map info`; x and y apart, Juvika's are not square) to 1.8455 cm, then
+   is cut into 256 px tiles (4.7 m, like a fAIr z23 chip). A tile is kept if ≥ 50% of it has data and ≥ 5% is
+   annotated.
+4. **Per-chip normalisation:** each channel is standardised over the chip's valid pixels, then given the mean and
+   standard deviation of a random fAIr train chip. This is done once, here; fine-tuning, ONNX export, serving and
+   postprocessing are unchanged. Side effect: a chip that is all seagrass gets the same average brightness as any
+   fAIr chip, so the model has to learn seagrass from texture and local contrast, not from absolute colour. That is
+   the intent, because the absolute colours of MASSIMAL and fAIr don't match (Task 1).
+5. **Split by source image** within each survey, about 15% of each survey's annotated pixels to validation; no image
+   has tiles in both splits.
+6. **Writes** the fAIr layout: chips, `labels.geojson` (seagrass polygons plus `"label": "ignore"` polygons),
+   `tiles.csv` (tile → survey, image, window, shares) and `manifest.json`. The georeference is **synthetic**, as in
+   section 7: tile addresses on the fAIr z23 row so `chip_scale` is 1.0, not real locations.
+
+Result (z23, default options, all four surveys, `Algae` ignored):
+
+| Split | Images | Tiles | Tiles with seagrass | Seagrass px | Annotated px |
+|---|---|---|---|---|---|
+| train | 33 | 1,193 | 509 | 18.9 M | 42.8 M |
+| validation | 16 | 376 | 105 | 3.0 M | 9.2 M |
+
+Per survey (train / validation seagrass px): OLB21 4.4 M / 1.5 M, OLB23 11.4 M / 1.1 M, JUV22 2.4 M / 0.11 M,
+SAN21 0.76 M / 0.29 M. Juvika has only 3 images, so its validation share is one image with little seagrass.
+This is small next to SeagrassMapper (section 7), which is why it is pretraining only. Ignoring `Algae` changes only
+Olbergholmen (its "other" share falls from 14.5% to 12.9% in 2023, 11.1% to 11.0% in 2021) and no seagrass pixel.
+
+Checks:
+- **Alignment:** `check_massimal_alignment.py` compares each mask's source RGB with the cube bands (size, gradient
+  and smoothed-brightness shift). All 49 images match in size and pass. The gradient shift is 0 for 46 images and
+  1 px for 2. For one glint-covered image (OLB23 `hsi_011`) the gradient test is unreliable (score < 0), but its
+  smoothed-brightness shift is within 4 px.
+- **Masks:** labels redrawn through `ss_hot.dataset.LabelSource` on 142 random tiles equal the tile masks (1.0).
+- **By eye:** chips have fAIr-like brightness and contrast, and the seagrass polygons fall on the meadows. Dotted
+  lines of no-data pixels from the georeferencing grid are 255, so they are ignored.
+
+The output is about 270 MB (180 MB zipped).
+
+```bash
+# 1. masks (1 / 0 / 255) from the COCO annotations
+python -I experiments/massimal_comparison/build_massimal_seagrass_masks.py <massimal_hsi_annotations> <massimal_seagrass_masks> --ignore-class Algae
+# 2. masks line up with the cube bands?
+python -I data_prep/check_massimal_alignment.py <massimal_hsi> <massimal_hsi_annotations> <massimal_seagrass_masks> align.csv
+# 3. the pretraining set (needs fair_v2_z23 for the per-chip target statistics)
+python -I data_prep/prepare_massimal.py <massimal_hsi> <massimal_seagrass_masks> fair_v2_z23 MASSIMAL_prepared_z23
+# options: --surveys OLB21 OLB23 JUV22 SAN21   --target sample|median   --val-share 0.15   --seed 55   --band-cache DIR
+# 4. for Colab: zip with the top folder MASSIMAL_prepared_z23/ and put it in MyDrive/fairr
+```
+
+`<massimal_hsi>` holds the cubes as downloaded (`<region>/<site>/aerial/hsi/<date>/<flight>/processed/1a_radiance/`).
+`--band-cache` keeps the three bands of each cube as `.npy`, so a rerun takes minutes instead of reading the cubes again (tens of GB).
+
+Then run `experiments/notebooks/pretrain_massimal_finetune_z23.ipynb`: pretrain on this set, fine-tune on
+`fair_v2_z23` (`model_gsd_m = 0.0184` in both stages), pick the threshold on fAIr validation, score on fAIr test, and
+compare with the ImageNet-only arm.
 
 ## Quick recipe
 

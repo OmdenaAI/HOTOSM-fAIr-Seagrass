@@ -39,6 +39,19 @@ def test_freezing_keeps_only_the_later_stages_and_the_decoder_trainable():
     assert {round(group["lr"] / lr, 4) for group in groups} == {1.0, round(0.5 * 0.9, 4)}  # decoder, stage3
 
 
+def test_loss_skips_ignore_pixels():
+    logits = torch.zeros(1, 1, 4, 4)
+    logits[0, 0, :, 2:] = 50.0  # confidently seagrass on the right half
+    mask = torch.zeros((1, 4, 4), dtype=torch.uint8)
+    plain = loss_parts(logits[:, :, :, :2], mask[:, :, :2])  # left half only
+    mask[:, :, 2:] = 255  # the right half is not annotated, so its wrong prediction must not count
+    parts = loss_parts(logits, mask)
+    assert parts["bce"].item() == pytest.approx(plain["bce"].item(), rel=1e-5)
+    assert parts["dice"].item() == pytest.approx(plain["dice"].item(), rel=1e-5)
+    all_ignored = loss_parts(logits, torch.full((1, 4, 4), 255, dtype=torch.uint8))
+    assert all_ignored["bce"].item() == 0.0 and torch.isfinite(all_ignored["dice"])
+
+
 def test_loss_and_stitching():
     logits = torch.zeros(1, 1, 4, 4)
     mask = torch.zeros((1, 4, 4), dtype=torch.uint8)
