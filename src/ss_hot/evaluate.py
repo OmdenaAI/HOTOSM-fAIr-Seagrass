@@ -17,6 +17,7 @@ import numpy as np
 from .dataset import IGNORE, SEAGRASS, LabelSource, list_chip_paths, load_label_source, scale_pair
 from .params import WINDOW_PX, PreprocessParams, parse_preprocess_params
 from .preprocess import stitch_grid, to_windows
+from .serve import run_windows
 
 log = logging.getLogger(__name__)
 
@@ -101,10 +102,9 @@ def score_session(
     names: Sequence[str] | None = None,
     thresholds: Sequence[float] = (0.5,),
 ) -> dict[float, dict[str, float]]:
-    """Metrics through an ONNX session: the deployed path, with no torch involved."""
-    input_name = session.get_inputs()[0].name
+    """Metrics through an ONNX session: the deployed path (windows batched as in `serve.run_windows`), no torch."""
     return score_chips(
-        images_dir, labels, lambda windows: session.run(None, {input_name: windows})[0],
+        images_dir, labels, lambda windows: run_windows(session, windows),
         pre=parse_preprocess_params(params), names=names, thresholds=thresholds,
     )  # fmt: skip
 

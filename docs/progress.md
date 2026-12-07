@@ -207,6 +207,9 @@ no Olbergholmen → Bodø baseline.
 ### Design notes
 - The ONNX graph takes fixed 256 px windows with a dynamic batch: the UPerNet pyramid pooling exports only for a
   static size, and its scales are (1, 2, 4, 8) instead of (1, 2, 3, 6) so that they divide the 8 x 8 deepest map.
+- Serving sends a chip's windows to ONNX 4 at a time (`serve.WINDOW_BATCH`), so a coarse chip upscaled to the model
+  resolution (z21: 16 windows, z20: 64) stays near 0.6-0.7 GB peak instead of 1.7 / ~6 GB, within a 2 vCPU / 4 GB
+  inference server. Probabilities are identical. ONNX on 2 threads: about 0.16 s per window on a desktop CPU.
 - A zoom-24 tile is one window, not resampled. A coarser tile is upscaled once and cut into windows; validation and
   evaluation stitch the window predictions back exactly as serving does.
 
