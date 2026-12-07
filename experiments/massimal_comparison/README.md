@@ -12,6 +12,9 @@ This folder reviews the distribution of the **MASSIMAL** hyperspectral annotatio
 - **It is not enough on its own:** about 6 M seagrass pixels at 3 sites (Olbergholmen, Juvika, Sandsund), and seagrass separates poorly from other vegetation (per-chip standardised KS D 0.12–0.16, against 0.27–0.33 in fAIr).
 - **Option A (the annotation RGB images) can't be used:** each image is stretched differently, and its pixels don't follow the radiance (r 0.2–0.6), so normalisation can't make it consistent.
 
+**Task 2 result:** pretraining on MASSIMAL, then fine-tuning on 100 fAIr z23 chips, scored the same as ImageNet alone
+(test F1 −0.002, within noise), so it is **not adopted**. `pretrain_finetune_z23/README.md`.
+
 **Main findings:**
 1. **Seagrass data is small:** 49 images at 3 sites hold all of it. In test, 90.7% of pixels are unannotated, and Sandsund annotates only 6.5% of its valid pixels.
 2. **The RGB images are stretched per image and per channel, with a different recipe per survey.** Pixel values are ranks within an image, not radiometry. Seagrass colour follows each image's overall brightness (Spearman 0.69), and the same site changes completely between dates (Olbergholmen 2021 vs 2023, seagrass KS D 0.41–0.68: 0.64 / 0.41 / 0.68 / 0.64 for R / G / B / brightness, section 5.1).

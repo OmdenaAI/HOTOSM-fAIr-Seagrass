@@ -12,6 +12,7 @@ U-Net on validation, uses openly licensed weights and already exports to ONNX fo
 | `notebooks/train_unet_colab.ipynb` | Trains U-Net + ConvNeXt-Tiny, exports it to ONNX, scores it against the UPerNet |
 | `notebooks/train_dinov3_colab.ipynb` | Trains UPerNet with a DINOv3 ConvNeXt-Tiny encoder, exports it to ONNX, scores it against the UPerNet (with the full training log) |
 | `notebooks/pretrain_sm_finetune_z23.ipynb` | Zoom 23, small data: picks 100 `fair_v2_z23` train chips (stratified by seagrass share), then trains UPerNet + ConvNeXt V2-Tiny on them twice, from ImageNet (arm A) and after pretraining on SeagrassMapper (`data_prep/prepare_seagrassmapper.py`, arm B); both scored on the full validation and test sets like the z23 baselines, B minus A = the effect of pretraining. Result: not adopted (see Findings) |
+| `notebooks/pretrain_massimal_finetune_z23.ipynb` | Zoom 23, small data: the same protocol as `pretrain_sm_finetune_z23.ipynb` with MASSIMAL as the pretraining set (`data_prep/prepare_massimal.py`); arm A is shared with it. Result: not adopted (see Findings) |
 | `magicbathynet_comparison/` | Distribution review of MagicBathyNet (Agrafiotis et al. 2024; Agia Napa and Puck Lagoon; aerial, SPOT-6, Sentinel-2) and its comparison with fAIr z23: overall, Puck Lagoon only, Agia Napa only. Result: not a usable z23 source (see Findings) |
 | `notebooks/evaluate_seagrass_colab.ipynb` | Scores all three models in one workflow: the ONNX export of each (UPerNet ImageNet, U-Net, UPerNet DINOv3) on the same validation and test chips, threshold chosen on validation, one comparison table |
 | `comparison_all_models.json` | The output of `evaluate_seagrass_colab.ipynb`: the summary table and full threshold sweeps for all three models |
@@ -120,10 +121,13 @@ scored with the same evaluation.
   KS D 0.41-0.68). True-colour RGB built from the cubes at fixed bands (640/550/460 nm, one scale for all images),
   then normalised, cuts that under every normalisation: per-image 0.12-0.16 (annotation RGB 0.24-0.40), histogram
   match 0.06-0.14 (0.20-0.38), per-chip 0.08-0.14 (0.15-0.23). Against fAIr z23 it is
-  closer per date (10 of 12 cells) and in texture, similar when pooled. Carried forward to Task 2 (pretrain on MASSIMAL,
-  fine-tune on fAIr z23): `data_prep/prepare_massimal.py` builds the pretraining set (`data_prep/README.md` section 8)
-  and `notebooks/pretrain_massimal_finetune_z23.ipynb` runs it; results pending. Details:
-  `massimal_comparison/README.md` and `massimal_comparison/compare_fair_z23/README.md`.
+  closer per date (10 of 12 cells) and in texture, similar when pooled. Details: `massimal_comparison/README.md` and
+  `massimal_comparison/compare_fair_z23/README.md`.
+- **MASSIMAL pretraining (zoom 23) did not help:** UPerNet + ConvNeXt V2-Tiny pretrained on MASSIMAL (option B,
+  per-chip normalised, `data_prep/README.md` section 8; MASSIMAL val IoU 0.70), then fine-tuned on 100 `fair_v2_z23`
+  chips, scored the same as the model from ImageNet (test F1 0.828 vs 0.830, IoU 0.707 vs 0.709, precision 0.737 vs
+  0.741). It also started fine-tuning lower (fAIr val IoU 0.37 vs 0.56 after epoch 1). Not adopted; the full-data run
+  was not needed. Details and scores: `massimal_comparison/pretrain_finetune_z23/README.md`.
 - **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 
 ## Practical fixes made during the runs

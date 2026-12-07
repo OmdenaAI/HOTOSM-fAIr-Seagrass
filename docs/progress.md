@@ -202,7 +202,10 @@ no Olbergholmen → Bodø baseline.
   Zipped for Colab as `MASSIMAL_prepared_z23.zip` (180 MB). `data_prep/README.md` section 8.
 - [x] `experiments/notebooks/pretrain_massimal_finetune_z23.ipynb`: pretrain on MASSIMAL, fine-tune on 100 fAIr z23
   chips, against ImageNet only (same protocol as SeagrassMapper). CPU smoke test of both stages passed.
-- [ ] Run the notebook on Colab and record the results.
+- [x] Colab T4 run (fp32), 100 fAIr chips (subset 0): stage 1 MASSIMAL val IoU 0.701; B − A test F1 −0.002, IoU
+  −0.002, precision −0.004, recall +0.002; val F1 −0.005. B starts fine-tuning lower (fAIr val IoU 0.37 vs 0.56 after
+  epoch 1). **Not adopted**; the deployed model stays ImageNet → fAIr. Full-data and second-subset runs not needed.
+  `experiments/massimal_comparison/pretrain_finetune_z23/README.md`.
 
 ### Design notes
 - The ONNX graph takes fixed 256 px windows with a dynamic batch: the UPerNet pyramid pooling exports only for a
