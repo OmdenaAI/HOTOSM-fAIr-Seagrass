@@ -14,7 +14,7 @@ This folder reviews the distribution of the **MASSIMAL** hyperspectral annotatio
 
 **Main findings:**
 1. **Seagrass data is small:** 49 images at 3 sites hold all of it. In test, 90.7% of pixels are unannotated, and Sandsund annotates only 6.5% of its valid pixels.
-2. **The RGB images are stretched per image and per channel, with a different recipe per survey.** Pixel values are ranks within an image, not radiometry. Seagrass colour follows each image's overall brightness (Spearman 0.69), and the same site changes completely between dates (Olbergholmen 2021 vs 2023, seagrass KS D 0.64 in R).
+2. **The RGB images are stretched per image and per channel, with a different recipe per survey.** Pixel values are ranks within an image, not radiometry. Seagrass colour follows each image's overall brightness (Spearman 0.69), and the same site changes completely between dates (Olbergholmen 2021 vs 2023, seagrass KS D 0.41–0.68: 0.64 / 0.41 / 0.68 / 0.64 for R / G / B / brightness, section 5.1).
 3. **Seagrass is darker than "other" in three surveys but brighter at Juvika.** Within each survey, seagrass vs "other" separates moderately (D 0.31–0.69). Pooled over the test set, it barely separates (D 0.14–0.20).
 4. **Train and test "other" pixels contain different classes.** 37% of train "other" is the generic "Algae" class (all from Kongsbakkebukta) and 8% is brown algae; test has neither. Test has "Deep water" (9%) and mussels, which train lacks.
 5. **Pooled train vs test statistics look close only because they average out.** Train vs test seagrass D is 0.10–0.24, but Juvika vs Sandsund seagrass is D 0.49–0.71, and Olbergholmen 2021 vs 2023 is D 0.41–0.68.
