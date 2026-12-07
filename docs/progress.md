@@ -186,8 +186,8 @@ bottom.
   scale), and both vs `fair_v2_z23` at 1.85 cm. Masks line up with B. B makes 2021 vs 2023 seagrass consistent after
   normalisation (D 0.06-0.16 vs 0.15-0.40); raw radiance is not (no 2021 irradiance). Decision: **B, normalised, is
   carried forward**. `experiments/massimal_comparison/compare_fair_z23/README.md`.
-- [ ] Bodø cubes (Sandsund + Juvika) and B for them: Task 2 (pretraining) data preparation; the Olbergholmen → Bodø
-  train/test baseline waits for it.
+- [ ] Bodø cubes (Sandsund + Juvika) and B for them: Task 2 data preparation. Task 2 pretrains on MASSIMAL (option B,
+  per-chip normalised), then fine-tunes and evaluates on `fair_v2_z23`; there is no Olbergholmen → Bodø baseline.
 
 ### Design notes
 - The ONNX graph takes fixed 256 px windows with a dynamic batch: the UPerNet pyramid pooling exports only for a
