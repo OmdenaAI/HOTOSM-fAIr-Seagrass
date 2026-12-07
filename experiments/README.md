@@ -118,7 +118,8 @@ scored with the same evaluation.
 - **MASSIMAL (Norway, hyperspectral drone) needs colour from the radiance cubes:** its annotation RGB images are
   stretched per image and per channel, so the same site differs between dates (Olbergholmen 2021 vs 2023 seagrass
   KS D 0.41-0.68). True-colour RGB built from the cubes at fixed bands (640/550/460 nm, one scale for all images),
-  then normalised per image or per chip, cuts that to 0.06-0.16 (annotation RGB: 0.15-0.40). Against fAIr z23 it is
+  then normalised, cuts that under every normalisation: per-image 0.12-0.16 (annotation RGB 0.24-0.40), histogram
+  match 0.06-0.14 (0.20-0.38), per-chip 0.08-0.14 (0.15-0.23). Against fAIr z23 it is
   closer per date (10 of 12 cells) and in texture, similar when pooled. Carried forward; building it for Bodø
   (Sandsund + Juvika cubes) is Task 2 (pretraining) data preparation. Details:
   `massimal_comparison/README.md` and `massimal_comparison/compare_fair_z23/README.md`.

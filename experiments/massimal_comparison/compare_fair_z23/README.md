@@ -66,7 +66,7 @@ All-pixel D after histogram matching is 0.005–0.014 for both options, which is
 **Reading the result:**
 - **Under A, 2023 looks brighter;** in true radiance it is darker. A's stretch reverses the real illumination difference.
 - **In B, seagrass relative to its scene is close across dates.** Its share of the image brightness is 510/662 = 0.77 in 2021 and 400/410 = 0.98 in 2023, which is why per-image and per-chip standardisation bring B's seagrass together.
-- **The remaining B gap (D 0.06–0.16)** plausibly reflects real differences: season, water clarity, the sun-glint state, and resampled (2021) vs raw (2023) grids.
+- **The remaining B gap (D 0.06–0.16 across the three normalisations)** plausibly reflects real differences: season, water clarity, the sun-glint state, and resampled (2021) vs raw (2023) grids.
 
 ## 3. A and B vs fAIr z23
 
@@ -171,7 +171,7 @@ The agreed rule was to download Sandsund (9.4 GB) and Juvika (24.4 GB) only if B
 
 | Criterion | Result |
 |---|---|
-| Seagrass 2021 vs 2023 after normalisation (main check) | **B clearly better:** D 0.06–0.16 vs 0.15–0.40 |
+| Seagrass 2021 vs 2023 after normalisation (main check) | **B clearly better under each method:** per-image 0.12–0.16 vs 0.24–0.40, histogram match 0.06–0.14 vs 0.20–0.38, per-chip 0.08–0.14 vs 0.15–0.23 |
 | Raw consistency | neither (illumination for B; stretch for A) |
 | "Other" consistency | no improvement |
 | Seagrass vs fAIr, per date | B better in 10/12 cells (worst cell 0.20 vs 0.40) |

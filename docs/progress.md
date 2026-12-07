@@ -184,7 +184,8 @@ bottom.
   colour stretch. `experiments/massimal_comparison/README.md`.
 - [x] Option A (annotation RGB, normalised) vs option B (RGB from the Olbergholmen radiance cubes, fixed bands and
   scale), and both vs `fair_v2_z23` at 1.85 cm. Masks line up with B. B makes 2021 vs 2023 seagrass consistent after
-  normalisation (D 0.06-0.16 vs 0.15-0.40); raw radiance is not (no 2021 irradiance). Decision: **B, normalised, is
+  normalisation, lower than A under each method (D per-image 0.12-0.16 vs 0.24-0.40, histogram match 0.06-0.14 vs
+  0.20-0.38, per-chip 0.08-0.14 vs 0.15-0.23); raw radiance is not (no 2021 irradiance). Decision: **B, normalised, is
   carried forward**. `experiments/massimal_comparison/compare_fair_z23/README.md`.
 - [ ] Bodø cubes (Sandsund + Juvika) and B for them: Task 2 data preparation. Task 2 pretrains on MASSIMAL (option B,
   per-chip normalised), then fine-tunes and evaluates on `fair_v2_z23`; there is no Olbergholmen → Bodø baseline.

@@ -18,7 +18,7 @@ This folder reviews the distribution of the **MASSIMAL** hyperspectral annotatio
 3. **Seagrass is darker than "other" in three surveys but brighter at Juvika.** Within each survey, seagrass vs "other" separates moderately (D 0.31–0.69). Pooled over the test set, it barely separates (D 0.14–0.20).
 4. **Train and test "other" pixels contain different classes.** 37% of train "other" is the generic "Algae" class (all from Kongsbakkebukta) and 8% is brown algae; test has neither. Test has "Deep water" (9%) and mussels, which train lacks.
 5. **Pooled train vs test statistics look close only because they average out.** Train vs test seagrass D is 0.10–0.24, but Juvika vs Sandsund seagrass is D 0.49–0.71, and Olbergholmen 2021 vs 2023 is D 0.41–0.68.
-6. **Option B (RGB from the radiance cubes) makes seagrass consistent across dates once normalised** (Olbergholmen 2021 vs 2023 D 0.06–0.16 vs 0.15–0.40 for A), and is carried forward. Section 9 and `compare_fair_z23/README.md`.
+6. **Option B (RGB from the radiance cubes) makes seagrass consistent across dates once normalised** (Olbergholmen 2021 vs 2023 D, B vs A: per-image 0.12–0.16 vs 0.24–0.40, histogram match 0.06–0.14 vs 0.20–0.38, per-chip 0.08–0.14 vs 0.15–0.23), and is carried forward. Section 9 and `compare_fair_z23/README.md`.
 
 ---
 
@@ -246,7 +246,7 @@ The train/test split (Olbergholmen + Kongsbakkebukta vs Bodø) is a reference fo
 See `compare_fair_z23/README.md`. On Olbergholmen, true-colour RGB from the radiance cubes (fixed bands 640 / 550 / 460 nm, one fixed scale) was tested against the annotation RGB (option A).
 
 **Findings:**
-- **Seagrass consistency across dates:** after per-image, per-chip or histogram-match normalisation, 2021 vs 2023 seagrass falls from KS D 0.15–0.40 (A) to 0.06–0.16 (B).
+- **Seagrass consistency across dates:** 2021 vs 2023 seagrass KS D (R / G / B ranges) is lower for B than for A under every normalisation: per-image standardised 0.12–0.16 vs 0.24–0.40, histogram-matched to fAIr 0.06–0.14 vs 0.20–0.38, per-chip standardised 0.08–0.14 vs 0.15–0.23 (range across the three: 0.06–0.16 vs 0.15–0.40).
 - **Raw B is not consistent:** 2021 radiance is 1.6× brighter, and 2021 has no irradiance for reflectance.
 - **"Other" doesn't improve.**
 - **Against fAIr:** B seagrass is closer per date (10 of 12 cells; worst 0.20 vs 0.40) and its texture is closer, but pooled distances are similar.
