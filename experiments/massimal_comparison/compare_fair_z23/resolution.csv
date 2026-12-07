@@ -1,0 +1,4 @@
+group,gsd_cm,upsample_x,upsample_y,chips_256,fair_chip_in_native_px
+fAIr z23 train,1.8455,1.0,1.0,2217,
+MASSIMAL OLB21,4.50 x 4.50,2.44,2.44,954,105 x 105
+MASSIMAL OLB23,3.50 x 3.65,1.9,1.98,646,135 x 130

@@ -1,0 +1,19 @@
+option,group,var,chips,D_vs_fair,massimal_median,fair_median
+A,OLB21,bright,954,0.659,106.225,143.635
+A,OLB21,sharp,954,0.972,5.826,1.654
+A,OLB21,sharp_rel,954,0.158,0.204,0.196
+B,OLB21,sharp_rel,954,0.186,0.228,0.196
+-,OLB21,seagrass share of annotated px (fAIr: of chip px),669,0.63,0.0,0.646
+-,OLB21,annotated share of chip,954,,0.242,1.0
+A,OLB23,bright,646,0.439,154.356,143.635
+A,OLB23,sharp,646,0.862,4.029,1.654
+A,OLB23,sharp_rel,646,0.414,0.293,0.196
+B,OLB23,sharp_rel,646,0.084,0.186,0.196
+-,OLB23,seagrass share of annotated px (fAIr: of chip px),475,0.449,0.78,0.646
+-,OLB23,annotated share of chip,646,,0.45,1.0
+A,Olbergholmen,bright,1600,0.508,124.108,143.635
+A,Olbergholmen,sharp,1600,0.894,5.252,1.654
+A,Olbergholmen,sharp_rel,1600,0.255,0.224,0.196
+B,Olbergholmen,sharp_rel,1600,0.089,0.209,0.196
+-,Olbergholmen,seagrass share of annotated px (fAIr: of chip px),1144,0.544,0.0,0.646
+-,Olbergholmen,annotated share of chip,1600,,0.301,1.0

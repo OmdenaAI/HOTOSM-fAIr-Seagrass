@@ -177,6 +177,18 @@ bottom.
   labels, seagrass gap larger than SeagrassMapper's for Agia Napa; Puck Lagoon close only when depths are pooled).
   `experiments/magicbathynet_comparison/compare_fair_z23*/README.md`.
 
+### MASSIMAL vs fAIr z23 (2026-12-07)
+- [x] Seagrass masks from the MASSIMAL COCO annotations (NIRD 10.11582/2025.00041; 7 surveys, 221 images; 1 =
+  seagrass, 0 = other, 255 = not annotated). Distribution review of the annotation RGB: inventory, pixel breakdown,
+  "other" by class, RGB stats, KS (dates, sites, train/test, separability), chips. Main finding: per-image, per-channel
+  colour stretch. `experiments/massimal_comparison/README.md`.
+- [x] Option A (annotation RGB, normalised) vs option B (RGB from the Olbergholmen radiance cubes, fixed bands and
+  scale), and both vs `fair_v2_z23` at 1.85 cm. Masks line up with B. B makes 2021 vs 2023 seagrass consistent after
+  normalisation (D 0.06-0.16 vs 0.15-0.40); raw radiance is not (no 2021 irradiance). Decision: **B, normalised, is
+  carried forward**. `experiments/massimal_comparison/compare_fair_z23/README.md`.
+- [ ] Bodø cubes (Sandsund + Juvika) and B for them: Task 2 (pretraining) data preparation; the Olbergholmen → Bodø
+  train/test baseline waits for it.
+
 ### Design notes
 - The ONNX graph takes fixed 256 px windows with a dynamic batch: the UPerNet pyramid pooling exports only for a
   static size, and its scales are (1, 2, 4, 8) instead of (1, 2, 3, 6) so that they divide the 8 x 8 deepest map.

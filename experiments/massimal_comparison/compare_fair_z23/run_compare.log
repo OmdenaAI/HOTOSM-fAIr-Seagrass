@@ -1,0 +1,100 @@
+fair done
+OLB21 _hsi_000 chips so far 24
+OLB21 _hsi_001 chips so far 80
+OLB21 _hsi_004 chips so far 108
+OLB21 _hsi_007 chips so far 174
+OLB21 _hsi_008 chips so far 248
+OLB21 _hsi_009 chips so far 319
+OLB21 _hsi_010 chips so far 373
+OLB21 _hsi_011 chips so far 439
+OLB21 _hsi_012 chips so far 491
+OLB21 _hsi_014 chips so far 534
+OLB21 _hsi_015 chips so far 604
+OLB21 _hsi_016 chips so far 665
+OLB21 _hsi_017 chips so far 732
+OLB21 _hsi_022 chips so far 794
+OLB21 _hsi_023 chips so far 837
+OLB21 _hsi_024 chips so far 892
+OLB21 _hsi_025 chips so far 928
+OLB21 _hsi_026 chips so far 954
+OLB23 _hsi_003 chips so far 1026
+OLB23 _hsi_004 chips so far 1116
+OLB23 _hsi_005 chips so far 1180
+OLB23 _hsi_006 chips so far 1267
+OLB23 _hsi_007 chips so far 1357
+OLB23 _hsi_008 chips so far 1435
+OLB23 _hsi_009 chips so far 1516
+OLB23 _hsi_010 chips so far 1581
+OLB23 _hsi_011 chips so far 1600
+fAIr check: chips 2217 vs csv 2217; bright median 143.64 vs csv 143.64; pos_frac median 0.646 vs csv 0.646
+option                         level  all_R  all_G  all_B  seagrass_R  seagrass_G  seagrass_B  other_R  other_G  other_B
+     A                    native raw  0.320  0.232  0.407       0.640       0.410       0.676    0.141    0.184    0.305
+     A  native per-image standardise  0.072  0.118  0.142       0.401       0.243       0.393    0.197    0.143    0.137
+     A                     @1.85 raw  0.323  0.237  0.412       0.657       0.406       0.672    0.122    0.183    0.296
+     A @1.85 histogram match to fAIr  0.006  0.008  0.014       0.377       0.204       0.357    0.229    0.101    0.158
+     A    @1.85 per-chip standardise  0.018  0.021  0.042       0.210       0.148       0.229    0.014    0.071    0.023
+     B                    native raw  0.444  0.769  0.746       0.512       0.852       0.618    0.331    0.581    0.716
+     B  native per-image standardise  0.041  0.044  0.015       0.158       0.123       0.155    0.169    0.195    0.053
+     B                     @1.85 raw  0.407  0.730  0.706       0.492       0.830       0.601    0.276    0.549    0.677
+     B @1.85 histogram match to fAIr  0.005  0.006  0.008       0.138       0.057       0.091    0.214    0.146    0.047
+     B    @1.85 per-chip standardise  0.057  0.066  0.070       0.117       0.075       0.144    0.077    0.094    0.099
+option     var     D            p  n_2021  n_2023  median_2021  median_2023
+     A  bright 0.722 2.169059e-03      18       9        114.0        152.2
+     A    sg_L 0.909 1.190760e-04      11       9         68.9        150.9
+     A other_L 0.667 6.561798e-03      18       9        137.9        189.2
+     B  bright 1.000 4.267281e-07      18       9        661.9        410.5
+     B    sg_L 0.909 1.190760e-04      11       9        509.8        399.7
+     B other_L 0.944 4.267281e-06      18       9        718.6        444.0
+option        group                       level   pixels  seagrass_px  other_px  all_R  all_G  all_B  seagrass_R  seagrass_G  seagrass_B  other_R  other_G  other_B
+     A        OLB21 native raw (vs fAIr native)  9899499      1120156   2469602  0.584  0.601  0.545       0.891       0.862       0.936    0.348    0.388    0.388
+     A        OLB21                   @1.85 raw 51606768      6114120  13441324  0.583  0.593  0.536       0.899       0.870       0.948    0.319    0.406    0.411
+     A        OLB21       @1.85 histogram match 51606768      6114120  13441324  0.006  0.006  0.006       0.323       0.211       0.397    0.090    0.107    0.123
+     A        OLB21  @1.85 per-chip standardise 51606768      6114120  13441324  0.031  0.038  0.024       0.059       0.029       0.082    0.082    0.095    0.075
+     A        OLB23 native raw (vs fAIr native) 12910275      3779030   2158561  0.353  0.369  0.608       0.330       0.495       0.558    0.350    0.456    0.691
+     A        OLB23                   @1.85 raw 41415847     12914769   6896315  0.339  0.357  0.613       0.331       0.501       0.543    0.321    0.454    0.702
+     A        OLB23       @1.85 histogram match 41415847     12914769   6896315  0.007  0.011  0.014       0.091       0.167       0.047    0.143    0.135    0.055
+     A        OLB23  @1.85 per-chip standardise 41415847     12914769   6896315  0.048  0.056  0.064       0.166       0.144       0.153    0.078    0.067    0.063
+     A Olbergholmen native raw (vs fAIr native) 22809774      4899186   4628163  0.403  0.469  0.432       0.454       0.576       0.429    0.302    0.414    0.529
+     A Olbergholmen                   @1.85 raw 93022615     19028889  20337639  0.439  0.488  0.385       0.507       0.616       0.494    0.289    0.419    0.509
+     A Olbergholmen       @1.85 histogram match 93022615     19028889  20337639  0.005  0.006  0.007       0.058       0.111       0.090    0.065    0.091    0.040
+     A Olbergholmen  @1.85 per-chip standardise 93022615     19028889  20337639  0.039  0.046  0.041       0.100       0.099       0.081    0.080    0.084    0.067
+     B        OLB21 native raw (vs fAIr native)  9899499      1120156   2469602  0.988  1.000  1.000       0.992       1.000       1.000    0.993    1.000    1.000
+     B        OLB21                   @1.85 raw 51606768      6114120  13441324  0.969  0.998  0.995       0.983       0.999       0.995    0.975    0.998    0.996
+     B        OLB21       @1.85 histogram match 51606768      6114120  13441324  0.002  0.002  0.002       0.102       0.020       0.201    0.181    0.101    0.045
+     B        OLB21  @1.85 per-chip standardise 51606768      6114120  13441324  0.051  0.065  0.058       0.024       0.050       0.042    0.154    0.146    0.135
+     B        OLB23 native raw (vs fAIr native) 12910275      3779030   2158561  0.998  0.999  0.999       0.998       0.998       0.998    0.998    1.000    1.000
+     B        OLB23                   @1.85 raw 41415847     12914769   6896315  0.999  1.000  1.000       1.000       1.000       1.000    0.999    1.000    1.000
+     B        OLB23       @1.85 histogram match 41415847     12914769   6896315  0.006  0.006  0.009       0.040       0.056       0.118    0.048    0.136    0.043
+     B        OLB23  @1.85 per-chip standardise 41415847     12914769   6896315  0.018  0.020  0.013       0.127       0.121       0.119    0.103    0.093    0.129
+     B Olbergholmen native raw (vs fAIr native) 22809774      4899186   4628163  0.993  0.999  0.999       0.996       0.999       0.999    0.995    1.000    1.000
+     B Olbergholmen                   @1.85 raw 93022615     19028889  20337639  0.981  0.999  0.997       0.993       1.000       0.998    0.983    0.998    0.997
+     B Olbergholmen       @1.85 histogram match 93022615     19028889  20337639  0.004  0.003  0.004       0.078       0.169       0.246    0.092    0.057    0.034
+     B Olbergholmen  @1.85 per-chip standardise 93022615     19028889  20337639  0.027  0.037  0.028       0.089       0.097       0.073    0.131    0.115    0.121
+                group  raw_R   z_R  raw_G   z_G  raw_B   z_B  mean_sg_R  mean_other_R  effect_R  mean_sg_G  mean_other_G  effect_G  mean_sg_B  mean_other_B  effect_B
+           fair_train  0.348 0.328  0.334 0.330  0.230 0.269      139.4         150.7     -0.74      139.9         150.5     -0.71      141.2         147.3     -0.53
+       A_OLB21:1.85cm  0.661 0.294  0.522 0.245  0.660 0.276       58.5         148.3     -1.70       66.8         148.6     -1.11       64.4         149.6     -1.35
+       A_OLB23:1.85cm  0.327 0.092  0.553 0.164  0.239 0.076      131.8         157.9     -0.44      103.9         171.6     -0.99      151.5         190.5     -0.88
+A_Olbergholmen:1.85cm  0.341 0.153  0.498 0.164  0.277 0.124      108.2         151.5     -0.78       92.0         156.4     -0.88      123.5         163.4     -0.66
+       B_OLB21:1.85cm  0.123 0.207  0.318 0.208  0.351 0.222      447.1         505.9     -0.24      758.0         941.8     -0.55      502.4         684.7     -0.85
+       B_OLB23:1.85cm  0.394 0.107  0.463 0.131  0.316 0.039      321.4         413.2     -0.69      449.0         549.8     -0.78      358.4         403.2     -0.71
+B_Olbergholmen:1.85cm  0.370 0.139  0.456 0.157  0.485 0.118      361.8         474.5     -0.51      548.3         808.9     -0.77      404.7         589.2     -0.83
+option        group                                               var  chips  D_vs_fair  massimal_median  fair_median
+     A        OLB21                                            bright    954      0.659          106.225      143.635
+     A        OLB21                                             sharp    954      0.972            5.826        1.654
+     A        OLB21                                         sharp_rel    954      0.158            0.204        0.196
+     B        OLB21                                         sharp_rel    954      0.186            0.228        0.196
+     -        OLB21 seagrass share of annotated px (fAIr: of chip px)    669      0.630            0.000        0.646
+     -        OLB21                           annotated share of chip    954        NaN            0.242        1.000
+     A        OLB23                                            bright    646      0.439          154.356      143.635
+     A        OLB23                                             sharp    646      0.862            4.029        1.654
+     A        OLB23                                         sharp_rel    646      0.414            0.293        0.196
+     B        OLB23                                         sharp_rel    646      0.084            0.186        0.196
+     -        OLB23 seagrass share of annotated px (fAIr: of chip px)    475      0.449            0.780        0.646
+     -        OLB23                           annotated share of chip    646        NaN            0.450        1.000
+     A Olbergholmen                                            bright   1600      0.508          124.108      143.635
+     A Olbergholmen                                             sharp   1600      0.894            5.252        1.654
+     A Olbergholmen                                         sharp_rel   1600      0.255            0.224        0.196
+     B Olbergholmen                                         sharp_rel   1600      0.089            0.209        0.196
+     - Olbergholmen seagrass share of annotated px (fAIr: of chip px)   1144      0.544            0.000        0.646
+     - Olbergholmen                           annotated share of chip   1600        NaN            0.301        1.000
+done

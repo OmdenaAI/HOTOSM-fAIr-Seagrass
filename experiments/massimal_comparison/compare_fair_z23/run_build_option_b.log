@@ -1,0 +1,57 @@
+27 masks with a cube on disk
+cached _202108251029-south-georef_hsi_000
+cached _202108251029-south-georef_hsi_001
+cached _202108251029-south-georef_hsi_004
+cached _202108251029-south-georef_hsi_007
+cached _202108251029-south-georef_hsi_008
+cached _202108251029-south-georef_hsi_009
+cached _202108251029-south-georef_hsi_010
+cached _202108251029-south-georef_hsi_011
+cached _202108251029-south-georef_hsi_012
+cached _202108251029-south-georef_hsi_014
+cached _202108251029-south-georef_hsi_015
+cached _202108251029-south-georef_hsi_016
+cached _202108251029-south-georef_hsi_017
+cached _202108251029-south-georef_hsi_022
+cached _202108251029-south-georef_hsi_023
+cached _202108251029-south-georef_hsi_024
+cached _202108251029-south-georef_hsi_025
+cached _202108251029-south-georef_hsi_026
+cached holmen_202308300959-south1_hsi_003
+cached holmen_202308300959-south1_hsi_004
+cached holmen_202308300959-south1_hsi_005
+cached holmen_202308300959-south1_hsi_006
+cached holmen_202308300959-south1_hsi_007
+cached holmen_202308300959-south1_hsi_008
+cached holmen_202308300959-south1_hsi_009
+cached holmen_202308300959-south1_hsi_010
+cached holmen_202308300959-south1_hsi_011
+p99.5 (microflicks) R/G/B: [1322, 1650, 1195]
+_202108251029-south-georef_hsi_000 size ok=True shift=(0,0) ncc=0.252
+_202108251029-south-georef_hsi_001 size ok=True shift=(0,0) ncc=0.446
+_202108251029-south-georef_hsi_004 size ok=True shift=(0,0) ncc=0.173
+_202108251029-south-georef_hsi_007 size ok=True shift=(0,0) ncc=0.491
+_202108251029-south-georef_hsi_008 size ok=True shift=(0,0) ncc=0.340
+_202108251029-south-georef_hsi_009 size ok=True shift=(0,-1) ncc=0.348
+_202108251029-south-georef_hsi_010 size ok=True shift=(0,0) ncc=0.313
+_202108251029-south-georef_hsi_011 size ok=True shift=(0,0) ncc=0.459
+_202108251029-south-georef_hsi_012 size ok=True shift=(0,0) ncc=0.428
+_202108251029-south-georef_hsi_014 size ok=True shift=(0,0) ncc=0.272
+_202108251029-south-georef_hsi_015 size ok=True shift=(0,0) ncc=0.639
+_202108251029-south-georef_hsi_016 size ok=True shift=(0,0) ncc=0.475
+_202108251029-south-georef_hsi_017 size ok=True shift=(0,0) ncc=0.403
+_202108251029-south-georef_hsi_022 size ok=True shift=(0,0) ncc=0.406
+_202108251029-south-georef_hsi_023 size ok=True shift=(0,0) ncc=0.415
+_202108251029-south-georef_hsi_024 size ok=True shift=(0,0) ncc=0.440
+_202108251029-south-georef_hsi_025 size ok=True shift=(0,0) ncc=0.241
+_202108251029-south-georef_hsi_026 size ok=True shift=(0,0) ncc=0.171
+holmen_202308300959-south1_hsi_003 size ok=True shift=(0,0) ncc=-0.014
+holmen_202308300959-south1_hsi_004 size ok=True shift=(0,0) ncc=0.026
+holmen_202308300959-south1_hsi_005 size ok=True shift=(0,0) ncc=-0.009
+holmen_202308300959-south1_hsi_006 size ok=True shift=(0,0) ncc=0.148
+holmen_202308300959-south1_hsi_007 size ok=True shift=(0,0) ncc=0.130
+holmen_202308300959-south1_hsi_008 size ok=True shift=(0,0) ncc=0.232
+holmen_202308300959-south1_hsi_009 size ok=True shift=(0,0) ncc=0.052
+holmen_202308300959-south1_hsi_010 size ok=True shift=(-1,-1) ncc=-0.156
+holmen_202308300959-south1_hsi_011 size ok=True shift=(15,15) ncc=-0.102
+done

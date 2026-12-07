@@ -115,6 +115,13 @@ scored with the same evaluation.
   seagrass gap is 0.27-0.91 for Agia Napa and 0.04-0.24 for Puck Lagoon (aerial); Puck Lagoon satellite data matches
   only when depths are pooled (0.16-0.87 per depth band). Not tried as pretraining. Details:
   `magicbathynet_comparison/README.md` and its `compare_fair_z23*/README.md`.
+- **MASSIMAL (Norway, hyperspectral drone) needs colour from the radiance cubes:** its annotation RGB images are
+  stretched per image and per channel, so the same site differs between dates (Olbergholmen 2021 vs 2023 seagrass
+  KS D 0.41-0.68). True-colour RGB built from the cubes at fixed bands (640/550/460 nm, one scale for all images),
+  then normalised per image or per chip, cuts that to 0.06-0.16 (annotation RGB: 0.15-0.40). Against fAIr z23 it is
+  closer per date (10 of 12 cells) and in texture, similar when pooled. Carried forward; building it for Bodø
+  (Sandsund + Juvika cubes) is Task 2 (pretraining) data preparation. Details:
+  `massimal_comparison/README.md` and `massimal_comparison/compare_fair_z23/README.md`.
 - **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 
 ## Practical fixes made during the runs

@@ -1,0 +1,28 @@
+{
+ "target_nm": [
+  640.0,
+  550.0,
+  460.0
+ ],
+ "band_nm": [
+  640.15,
+  550.07,
+  459.59
+ ],
+ "pooled_p99.5_annotated_microflicks": [
+  1322,
+  1650,
+  1195
+ ],
+ "gain_per_channel": [
+  0.1928895612708018,
+  0.15454545454545454,
+  0.21338912133891214
+ ],
+ "images": 27,
+ "pooled_median_annotated_microflicks": [
+  353,
+  508,
+  394
+ ]
+}
