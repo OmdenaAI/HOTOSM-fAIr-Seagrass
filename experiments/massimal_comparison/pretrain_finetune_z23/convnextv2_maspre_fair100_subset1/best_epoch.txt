@@ -1,0 +1,1 @@
+epoch 28  val_iou 0.6880

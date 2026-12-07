@@ -125,9 +125,9 @@ scored with the same evaluation.
   `massimal_comparison/compare_fair_z23/README.md`.
 - **MASSIMAL pretraining (zoom 23) did not help:** UPerNet + ConvNeXt V2-Tiny pretrained on MASSIMAL (option B,
   per-chip normalised, `data_prep/README.md` section 8; MASSIMAL val IoU 0.70), then fine-tuned on 100 `fair_v2_z23`
-  chips, scored the same as the model from ImageNet (test F1 0.828 vs 0.830, IoU 0.707 vs 0.709, precision 0.737 vs
-  0.741). It also started fine-tuning lower (fAIr val IoU 0.37 vs 0.56 after epoch 1). Not adopted; the full-data run
-  was not needed. Details and scores: `massimal_comparison/pretrain_finetune_z23/README.md`.
+  chips, scored the same as the model from ImageNet on both subsets tried (test F1 −0.002 and −0.001, IoU −0.002 and
+  −0.002) and was less precise (precision −0.004 and −0.018, recall +0.002 and +0.025). It also started fine-tuning
+  lower (fAIr val IoU 0.37 / 0.43 vs 0.56 / 0.63 after epoch 1). Not adopted; the full-data run was not needed. Details and scores: `massimal_comparison/pretrain_finetune_z23/README.md`.
 - **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 
 ## Practical fixes made during the runs

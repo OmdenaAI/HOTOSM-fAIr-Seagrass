@@ -202,9 +202,12 @@ no Olbergholmen → Bodø baseline.
   Zipped for Colab as `MASSIMAL_prepared_z23.zip` (180 MB). `data_prep/README.md` section 8.
 - [x] `experiments/notebooks/pretrain_massimal_finetune_z23.ipynb`: pretrain on MASSIMAL, fine-tune on 100 fAIr z23
   chips, against ImageNet only (same protocol as SeagrassMapper). CPU smoke test of both stages passed.
-- [x] Colab T4 run (fp32), 100 fAIr chips (subset 0): stage 1 MASSIMAL val IoU 0.701; B − A test F1 −0.002, IoU
-  −0.002, precision −0.004, recall +0.002; val F1 −0.005. B starts fine-tuning lower (fAIr val IoU 0.37 vs 0.56 after
-  epoch 1). **Not adopted**; the deployed model stays ImageNet → fAIr. Full-data and second-subset runs not needed.
+- [x] Colab T4 runs (fp32), 100 fAIr chips, 2 chip subsets: stage 1 MASSIMAL val IoU 0.701; B − A test F1 −0.002 /
+  −0.001, IoU −0.002 / −0.002, precision −0.004 / −0.018, recall +0.002 / +0.025. B starts fine-tuning lower (fAIr
+  val IoU after epoch 1: 0.37 / 0.43 vs 0.56 / 0.63). **Not adopted**; the deployed model stays ImageNet → fAIr.
+  Full-data run not needed.
+- [ ] Transfer beyond fine-tuning: zero-shot score of the stage-1 model on fAIr (notebook cell 7b, added); then,
+  optionally, 25 fAIr chips and a frozen-encoder comparison.
   `experiments/massimal_comparison/pretrain_finetune_z23/README.md`.
 
 ### Design notes

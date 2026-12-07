@@ -13,7 +13,7 @@ This folder reviews the distribution of the **MASSIMAL** hyperspectral annotatio
 - **Option A (the annotation RGB images) can't be used:** each image is stretched differently, and its pixels don't follow the radiance (r 0.2–0.6), so normalisation can't make it consistent.
 
 **Task 2 result:** pretraining on MASSIMAL, then fine-tuning on 100 fAIr z23 chips, scored the same as ImageNet alone
-(test F1 −0.002, within noise), so it is **not adopted**. `pretrain_finetune_z23/README.md`.
+on two chip subsets (test F1 −0.002 and −0.001, within noise; precision −0.004 and −0.018), so it is **not adopted**. `pretrain_finetune_z23/README.md`.
 
 **Main findings:**
 1. **Seagrass data is small:** 49 images at 3 sites hold all of it. In test, 90.7% of pixels are unannotated, and Sandsund annotates only 6.5% of its valid pixels.
