@@ -209,7 +209,6 @@ no Olbergholmen → Bodø baseline.
 - [x] Zero-shot (notebook cell 7b, stage 1 on fAIr with no fine-tuning; the bar is calling everything seagrass,
   test F1 0.753): MASSIMAL test precision 0.734 / recall 0.232 / F1 0.352 at 0.5 (best F1 0.652 at 0.1), a weak
   but real signal, too cautious; SeagrassMapper 0.612 / 0.979 / 0.753, i.e. it calls everything seagrass.
-- [ ] Optional: 25 fAIr chips and a frozen-encoder comparison.
   `experiments/massimal_comparison/pretrain_finetune_z23/README.md`.
 
 ### Design notes

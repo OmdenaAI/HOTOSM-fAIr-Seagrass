@@ -157,15 +157,6 @@ retraining. Evidence:
 Rerun: `python experiments/massimal_comparison/pretrain_finetune_z23/check_fair_unchanged.py <fair_v2_z23>` from the
 repo root (about 2 min on CPU; exits with an error if anything differs).
 
-## Not run yet
-
-- **Fewer fAIr chips** (`N_FAIR_TRAIN = 25` or 10): with 100 chips arm A already reaches 97-98% of the full-data
-  model, so there is little room for pretraining to help. A smaller set is the more sensitive test of transfer.
-- **Frozen encoder** (`freeze_encoder: True` in arms A and B): tells apart "the features do not transfer" from
-  "full fine-tuning overwrites them".
-- **All 2,217 fAIr chips** (`N_FAIR_TRAIN = None`): not run. With no gain at 100 chips, a gain with 20x more fAIr
-  data is not expected (the benefit of pretraining shrinks as target data grows).
-
 ## Files
 
 | Path | Contents |
