@@ -11,6 +11,47 @@ training at all (zero-shot), it carries over only a weak, miscalibrated signal: 
 says seagrass, but it misses most seagrass.
 The deployed model stays ImageNet → fAIr (`convnextv2`, test F1 0.856 / IoU 0.748).
 
+## Summary: outcome, transferability and generalization
+
+**1. Pretraining on MASSIMAL.** The model learned MASSIMAL itself reasonably well: validation IoU 0.701 (F1 0.824),
+best at epoch 12 of 20.
+
+**2. Fine-tuning on 100 fAIr chips (the main result).** fAIr test, threshold chosen on fAIr validation:
+
+| | F1 | IoU | Precision | Recall |
+|---|---|---|---|---|
+| ImageNet → fAIr, subset 0 | 0.830 | 0.709 | 0.741 | 0.944 |
+| MASSIMAL → fAIr, subset 0 | 0.828 | 0.707 | 0.737 | 0.946 |
+| ImageNet → fAIr, subset 1 | 0.836 | 0.719 | 0.763 | 0.926 |
+| MASSIMAL → fAIr, subset 1 | 0.835 | 0.717 | 0.744 | 0.952 |
+
+- **No gain:** F1 −0.002 and −0.001, smaller than the 0.006 that comes just from picking a different 100 chips.
+- **Slightly lower precision** (−0.004 and −0.018): more false alarms.
+- **Slower start:** after the first epoch the MASSIMAL-pretrained model is behind ImageNet (fAIr validation IoU
+  0.37 / 0.43 vs 0.56 / 0.63) and needs more epochs to catch up.
+- For scale: the deployed model, trained on all 2,217 fAIr chips, reaches test F1 0.856.
+
+**3. Transferability: does what MASSIMAL taught carry over to fAIr?** Little, measured two ways:
+- **After fine-tuning:** no benefit (above).
+- **Zero-shot** (stage-1 model on fAIr test, no fAIr training, threshold 0.5; fAIr test is 60.3% seagrass, so
+  calling every pixel seagrass gives precision 0.603, recall 1, F1 0.753):
+  - **MASSIMAL** transfers a weak but real signal: precision 0.734 (vs 0.603 by chance), but recall only 0.232
+    (0.678 at its best threshold, 0.1); F1 0.352. It recognises some seagrass, but it is tuned to Norwegian
+    hyperspectral-derived imagery and far too cautious on fAIr.
+  - **SeagrassMapper** transfers nothing directly: precision 0.612, recall 0.979, F1 0.753, i.e. it calls almost
+    everything seagrass.
+- **Why:** as found in Task 1, MASSIMAL is small (3 sites), its seagrass separates poorly from other vegetation, and
+  its imagery differs from fAIr's.
+
+**4. Generalization to new places: not measured.** fAIr validation and test come from the same Timor-Leste area as
+fAIr training, so every score here shows how well a model does *within* that area. Nothing here shows how any model,
+pretrained or not, holds up on a new coastline, different water or a different camera; that needs a test set from a
+site no model trained on. The MASSIMAL cross-site split proposed in Task 1 (Olbergholmen + Kongsbakkebukta → Bodø)
+was not run either.
+
+**Bottom line:** MASSIMAL pretraining does not improve fAIr seagrass detection, its transfer to fAIr is weak, and
+generalization to new sites was not tested. The deployed model stays ImageNet → fAIr.
+
 ## Protocol
 
 Same as the SeagrassMapper experiment (`../../seagrassmapper_comparison/README.md` section 5), so the two compare:
