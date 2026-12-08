@@ -90,6 +90,32 @@ measures direct transfer, which the fine-tuning comparison cannot show. Seagrass
   fAIr chips bring ImageNet to the same level anyway, and the cautious start explains why arm B begins fine-tuning
   lower than arm A.
 
+## fAIr training and scoring are unchanged by the ignore-label support
+
+Task 2 added `"label": "ignore"` support to the library (commit `93911eb`: `dataset.py`, `train.py`,
+`evaluate.py`). fAIr labels have no ignore polygons, so fAIr results must not change, and the fAIr baselines above
+(e.g. full-data `convnextv2`, test F1 0.856 / IoU 0.748), trained and scored before the change, stay valid without
+retraining. Evidence:
+
+- **Before / after on the real data:** `check_fair_unchanged.py` runs the library from before the change
+  (`93911eb^` = `eb9c114`) and after it on every `fair_v2_z23` chip (all three splits) and compares masks, scoring
+  counts and loss. Result in `fair_unchanged_check.json`:
+
+| Split | Chips | Masks byte-identical | TP / FP / FN identical (9 thresholds) |
+|---|---|---|---|
+| train | 2,217 | 2,217 | 2,217 |
+| validation | 363 | 363 | 363 |
+| test | 409 | 409 | 409 |
+
+  Masks drawn by the new library hold only 0 and 1 (no 255). Loss (BCE and Dice) for fixed logits: largest
+  difference 0.0. The fAIr test seagrass pixels it counts (16,171,890) equal TP + FN in the recorded arm A scores.
+- **Unit tests:** `tests/test_model.py::test_loss_on_0_1_masks_equals_the_loss_before_ignore_labels` (loss on a
+  0/1 mask equals the pre-change formula), `tests/test_dataset.py::test_labels_without_ignore_polygons_stay_0_1`,
+  `tests/test_evaluate.py::test_pixel_counts_without_ignore_match_the_plain_rule`.
+
+Rerun: `python experiments/massimal_comparison/pretrain_finetune_z23/check_fair_unchanged.py <fair_v2_z23>` from the
+repo root (about 2 min on CPU; exits with an error if anything differs).
+
 ## Not run yet
 
 - **Fewer fAIr chips** (`N_FAIR_TRAIN = 25` or 10): with 100 chips arm A already reaches 97-98% of the full-data
@@ -106,5 +132,6 @@ measures direct transfer, which the fine-tuning comparison cannot show. Seagrass
 | `comparison.json` | Scores of every z23 run (the SeagrassMapper experiment's `comparison.json` plus the runs here) |
 | `convnextv2_maspre_pretrain/history.json`, `best_epoch.txt` | Stage 1 per-epoch history and best epoch (no weights) |
 | `convnextv2_maspre_fair100{,_subset1}/scores.json`, `history.json`, `best_epoch.txt` | Arm B per subset: val/test scores with threshold sweeps, history, best epoch |
+| `check_fair_unchanged.py`, `fair_unchanged_check.json` | Before / after check that the ignore-label change leaves fAIr masks, scoring counts and loss unchanged |
 | `convnextv2_{maspre,smpre}_zeroshot/scores.json` | Zero-shot scores of the MASSIMAL and SeagrassMapper stage-1 models, with threshold sweeps |
 | Arm A and the 100 chip names | `../../seagrassmapper_comparison/pretrain_finetune_z23/convnextv2_fair100{,_subset1}/` and `fair_train_100_subset{0,1}.json` |

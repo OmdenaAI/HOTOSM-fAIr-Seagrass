@@ -1,0 +1,34 @@
+{
+ "data": "fair_v2_z23",
+ "old_library": "93911eb^ (eb9c114)",
+ "new_library": "working tree at 40730b6",
+ "per_split": {
+  "train": {
+   "chips": 2217,
+   "mask_identical": 2217,
+   "counts_identical": 2217,
+   "seagrass_px": 86528347
+  },
+  "validation": {
+   "chips": 363,
+   "mask_identical": 363,
+   "counts_identical": 363,
+   "seagrass_px": 14845822
+  },
+  "test": {
+   "chips": 409,
+   "mask_identical": 409,
+   "counts_identical": 409,
+   "seagrass_px": 16171890
+  }
+ },
+ "mask_values_new_library": [
+  0,
+  1
+ ],
+ "loss_max_abs_difference": {
+  "bce": 0.0,
+  "dice": 0.0
+ },
+ "unchanged": true
+}

@@ -52,6 +52,26 @@ def test_loss_skips_ignore_pixels():
     assert all_ignored["bce"].item() == 0.0 and torch.isfinite(all_ignored["dice"])
 
 
+def test_loss_on_0_1_masks_equals_the_loss_before_ignore_labels():
+    # fAIr masks are 0/1 only; for them the loss must be exactly the pre-ignore formula (commit 93911eb^)
+    import torch.nn.functional as functional
+
+    from ss_hot.train import DICE_SMOOTHING
+
+    generator = torch.Generator().manual_seed(0)
+    logits = torch.randn(3, 1, 32, 32, generator=generator) * 3
+    mask = (torch.rand(3, 32, 32, generator=generator) > 0.4).to(torch.uint8)
+    target = (mask == 1).float()
+    plain_bce = functional.binary_cross_entropy_with_logits(logits[:, 0], target)
+    probability = torch.sigmoid(logits[:, 0])
+    plain_dice = 1.0 - (2.0 * (probability * target).sum() + DICE_SMOOTHING) / (
+        probability.sum() + target.sum() + DICE_SMOOTHING
+    )
+    parts = loss_parts(logits, mask)
+    assert parts["bce"].item() == pytest.approx(plain_bce.item(), rel=1e-6)
+    assert parts["dice"].item() == plain_dice.item()
+
+
 def test_loss_and_stitching():
     logits = torch.zeros(1, 1, 4, 4)
     mask = torch.zeros((1, 4, 4), dtype=torch.uint8)
