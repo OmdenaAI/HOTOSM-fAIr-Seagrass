@@ -206,8 +206,10 @@ no Olbergholmen → Bodø baseline.
   −0.001, IoU −0.002 / −0.002, precision −0.004 / −0.018, recall +0.002 / +0.025. B starts fine-tuning lower (fAIr
   val IoU after epoch 1: 0.37 / 0.43 vs 0.56 / 0.63). **Not adopted**; the deployed model stays ImageNet → fAIr.
   Full-data run not needed.
-- [ ] Transfer beyond fine-tuning: zero-shot score of the stage-1 model on fAIr (notebook cell 7b, added); then,
-  optionally, 25 fAIr chips and a frozen-encoder comparison.
+- [x] Zero-shot (notebook cell 7b, stage 1 on fAIr with no fine-tuning; the bar is calling everything seagrass,
+  test F1 0.753): MASSIMAL test precision 0.734 / recall 0.232 / F1 0.352 at 0.5 (best F1 0.652 at 0.1), a weak
+  but real signal, too cautious; SeagrassMapper 0.612 / 0.979 / 0.753, i.e. it calls everything seagrass.
+- [ ] Optional: 25 fAIr chips and a frozen-encoder comparison.
   `experiments/massimal_comparison/pretrain_finetune_z23/README.md`.
 
 ### Design notes

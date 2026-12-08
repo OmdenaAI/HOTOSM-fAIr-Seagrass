@@ -127,7 +127,9 @@ scored with the same evaluation.
   per-chip normalised, `data_prep/README.md` section 8; MASSIMAL val IoU 0.70), then fine-tuned on 100 `fair_v2_z23`
   chips, scored the same as the model from ImageNet on both subsets tried (test F1 −0.002 and −0.001, IoU −0.002 and
   −0.002) and was less precise (precision −0.004 and −0.018, recall +0.002 and +0.025). It also started fine-tuning
-  lower (fAIr val IoU 0.37 / 0.43 vs 0.56 / 0.63 after epoch 1). Not adopted; the full-data run was not needed. Details and scores: `massimal_comparison/pretrain_finetune_z23/README.md`.
+  lower (fAIr val IoU 0.37 / 0.43 vs 0.56 / 0.63 after epoch 1). Zero-shot (no fAIr training) it is right more often
+  than chance when it says seagrass (test precision 0.73 at 0.5 vs a 0.603 base rate) but misses most of it (recall
+  0.23); SeagrassMapper zero-shot just calls everything seagrass. Not adopted; the full-data run was not needed. Details and scores: `massimal_comparison/pretrain_finetune_z23/README.md`.
 - **ONNX export works** for the new models (largest ONNX vs torch difference: U-Net 1.0e-06, DINOv3 2.4e-07).
 
 ## Practical fixes made during the runs

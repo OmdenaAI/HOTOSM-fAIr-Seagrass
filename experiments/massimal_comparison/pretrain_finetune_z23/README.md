@@ -6,7 +6,9 @@ precision failed on the T4). Data: `MASSIMAL_prepared_z23` (`data_prep/README.md
 
 **Decision: MASSIMAL pretraining is not adopted.** With 100 fAIr chips it gives the same scores as ImageNet alone on
 both chip subsets tried (test F1 −0.002 and −0.001), within the noise of the setup, and it trades precision for
-recall (test precision −0.004 and −0.018). It also does not speed up fine-tuning: it starts lower.
+recall (test precision −0.004 and −0.018). It also does not speed up fine-tuning: it starts lower. With no fAIr
+training at all (zero-shot), it carries over only a weak, miscalibrated signal: right more often than chance when it
+says seagrass, but it misses most seagrass.
 The deployed model stays ImageNet → fAIr (`convnextv2`, test F1 0.856 / IoU 0.748).
 
 ## Protocol
@@ -60,11 +62,36 @@ B starts lower than ImageNet and needs more epochs to reach the same level: the 
 starting point for fAIr, and fine-tuning first has to move away from them. This fits Task 1: MASSIMAL is small
 (3 sites), and its seagrass separates poorly from other vegetation.
 
+## Zero-shot: the stage-1 models on fAIr with no fine-tuning
+
+Notebook cell 7b scores each stage-1 model on fAIr validation and test like arms A and B, with no fAIr training. It
+measures direct transfer, which the fine-tuning comparison cannot show. SeagrassMapper's stage 1 is scored too.
+
+**The bar is not arm A.** fAIr test is 60.3% seagrass, so a "model" that calls every pixel seagrass gets precision
+0.603, recall 1, F1 0.753 (IoU 0.603). Zero-shot F1 must be read against that, not as a share of arm A.
+
+| Test (409 chips) | Precision | Recall | F1 | IoU |
+|---|---|---|---|---|
+| Everything is seagrass (reference) | 0.603 | 1.000 | 0.753 | 0.603 |
+| SeagrassMapper zero-shot, threshold 0.5 | 0.612 | 0.979 | 0.753 | 0.604 |
+| SeagrassMapper zero-shot, validation threshold 0.9 | 0.617 | 0.973 | 0.755 | 0.606 |
+| MASSIMAL zero-shot, threshold 0.5 | 0.734 | 0.232 | 0.352 | 0.214 |
+| MASSIMAL zero-shot, validation threshold 0.1 | 0.629 | 0.678 | 0.652 | 0.484 |
+| Arm A, subset 0 (100 fAIr chips, for scale) | 0.741 | 0.944 | 0.830 | 0.709 |
+
+- **SeagrassMapper transfers nothing directly.** It calls almost every fAIr pixel seagrass at every threshold from
+  0.1 to 0.9 (precision 0.61–0.62, recall 0.97–0.98), so its F1 is the all-seagrass value. (The notebook's first
+  version printed this as "91% of A", which overstates it; the printout now shows the all-seagrass reference.)
+- **MASSIMAL transfers a weak signal.** Its precision is above the 0.603 base rate at every threshold (0.63 at 0.1,
+  0.73 at 0.5, 0.86–0.95 at 0.7–0.9), so the pixels it calls seagrass are more often seagrass than chance. But it is
+  far too cautious on fAIr imagery: recall 0.23 at 0.5 and only 0.68 at 0.1, so its best F1 (0.652) is below the
+  all-seagrass value.
+- **This fits the fine-tuning result.** What MASSIMAL taught partly carries over but is weak and miscalibrated; 100
+  fAIr chips bring ImageNet to the same level anyway, and the cautious start explains why arm B begins fine-tuning
+  lower than arm A.
+
 ## Not run yet
 
-- **Zero-shot transfer:** the stage-1 model scored on fAIr validation and test with no fine-tuning (notebook cell
-  7b, also scores SeagrassMapper's stage 1 if it is in the run folder). Pending; it measures how much of what
-  MASSIMAL taught carries over directly, which the fine-tuning comparison above cannot show.
 - **Fewer fAIr chips** (`N_FAIR_TRAIN = 25` or 10): with 100 chips arm A already reaches 97-98% of the full-data
   model, so there is little room for pretraining to help. A smaller set is the more sensitive test of transfer.
 - **Frozen encoder** (`freeze_encoder: True` in arms A and B): tells apart "the features do not transfer" from
@@ -76,7 +103,8 @@ starting point for fAIr, and fine-tuning first has to move away from them. This 
 
 | Path | Contents |
 |---|---|
-| `comparison.json` | Scores of every z23 run (the SeagrassMapper experiment's `comparison.json` plus arm B here) |
+| `comparison.json` | Scores of every z23 run (the SeagrassMapper experiment's `comparison.json` plus the runs here) |
 | `convnextv2_maspre_pretrain/history.json`, `best_epoch.txt` | Stage 1 per-epoch history and best epoch (no weights) |
 | `convnextv2_maspre_fair100{,_subset1}/scores.json`, `history.json`, `best_epoch.txt` | Arm B per subset: val/test scores with threshold sweeps, history, best epoch |
+| `convnextv2_{maspre,smpre}_zeroshot/scores.json` | Zero-shot scores of the MASSIMAL and SeagrassMapper stage-1 models, with threshold sweeps |
 | Arm A and the 100 chip names | `../../seagrassmapper_comparison/pretrain_finetune_z23/convnextv2_fair100{,_subset1}/` and `fair_train_100_subset{0,1}.json` |

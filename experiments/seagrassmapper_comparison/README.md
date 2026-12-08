@@ -408,6 +408,9 @@ As a share of the full-data model's test F1 (0.856): A reaches 97.0% / 97.7%, B 
 - **Small scale:** only two subsets and one training seed.
 - **A third subset can't change the decision.** After two losses in the same direction, it could at most give a mixed result.
 - **Fewer chips untested:** the 25-chip setting, where pretraining has the most room to help, was not run.
+- **Zero-shot (added later):** stage 1 scored on fAIr with no fine-tuning calls almost every pixel seagrass
+  (test precision 0.61, recall 0.98, F1 0.753 = the all-seagrass value): no direct transfer. Scores in
+  `../massimal_comparison/pretrain_finetune_z23/README.md` (zero-shot section) and `convnextv2_smpre_zeroshot/`.
 
 **Decision: don't use SeagrassMapper pretraining for fAIr z23.** Keep the ImageNet-start ConvNeXt V2 model. The likely cause is the domain gap measured in sections 2–4 (colour, seagrass density, habitat), which the pretraining carries into fine-tuning.
 
