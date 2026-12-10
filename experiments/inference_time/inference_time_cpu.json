@@ -1,0 +1,94 @@
+{
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "logical_cpus": 24,
+  "onnxruntime": "1.32.0",
+  "model": "model.onnx",
+  "tile": [
+    3,
+    256,
+    256
+  ],
+  "what": "model only (ONNX Runtime run), random input",
+  "results": [
+    {
+      "threads": 1,
+      "batch": 1,
+      "runs": 100,
+      "median_ms_per_tile": 311.90775003051385,
+      "p90_ms_per_tile": 317.7270300220698,
+      "tiles_per_s": 3.206076155216311
+    },
+    {
+      "threads": 1,
+      "batch": 16,
+      "runs": 10,
+      "median_ms_per_tile": 329.48832500187564,
+      "p90_ms_per_tile": 331.1802762495063,
+      "tiles_per_s": 3.0350089035607177
+    },
+    {
+      "threads": 2,
+      "batch": 1,
+      "runs": 40,
+      "median_ms_per_tile": 161.87540005194023,
+      "p90_ms_per_tile": 168.46656997222453,
+      "tiles_per_s": 6.177590910534488
+    },
+    {
+      "threads": 2,
+      "batch": 16,
+      "runs": 8,
+      "median_ms_per_tile": 170.3681062499527,
+      "p90_ms_per_tile": 174.53276124870172,
+      "tiles_per_s": 5.869643221442321
+    },
+    {
+      "threads": 4,
+      "batch": 1,
+      "runs": 40,
+      "median_ms_per_tile": 86.45249996334314,
+      "p90_ms_per_tile": 90.1289000059478,
+      "tiles_per_s": 11.56704549231094
+    },
+    {
+      "threads": 4,
+      "batch": 16,
+      "runs": 8,
+      "median_ms_per_tile": 93.9513281264226,
+      "p90_ms_per_tile": 96.5128400028334,
+      "tiles_per_s": 10.643809086491913
+    },
+    {
+      "threads": 8,
+      "batch": 1,
+      "runs": 40,
+      "median_ms_per_tile": 59.95999998413026,
+      "p90_ms_per_tile": 66.0118400119245,
+      "tiles_per_s": 16.677785194540895
+    },
+    {
+      "threads": 8,
+      "batch": 16,
+      "runs": 8,
+      "median_ms_per_tile": 64.83181875228183,
+      "p90_ms_per_tile": 66.6960368733271,
+      "tiles_per_s": 15.424524859019227
+    },
+    {
+      "threads": 12,
+      "batch": 1,
+      "runs": 40,
+      "median_ms_per_tile": 57.01834999490529,
+      "p90_ms_per_tile": 59.144519991241395,
+      "tiles_per_s": 17.53821357667053
+    },
+    {
+      "threads": 12,
+      "batch": 16,
+      "runs": 8,
+      "median_ms_per_tile": 60.71744375003618,
+      "p90_ms_per_tile": 61.54709187394474,
+      "tiles_per_s": 16.46973156704088
+    }
+  ]
+}
