@@ -2,10 +2,13 @@
 
 fAIr builds and runs each base model from its own folder in [hotosm/fAIr-models](https://github.com/hotosm/fAIr-models). The seagrass training and serving code lives in our `ss_hot` library (`src/ss_hot/`) in this repo, which is private, so fAIr can't install it. The code was therefore copied into `models/seagrass_convnextv2_upernet/`, and the model folder has no dependency on this repo.
 
-The code is in two commits on the branch [`model/seagrass-convnextv2-upernet`](https://github.com/Maryemehab/fAIr-models/tree/model/seagrass-convnextv2-upernet) of the fork `Maryemehab/fAIr-models`. Pull requests to hotosm/fAIr-models come from a fork.
+The code is in these commits on the branch [`model/seagrass-convnextv2-upernet`](https://github.com/Maryemehab/fAIr-models/tree/model/seagrass-convnextv2-upernet) of the fork `Maryemehab/fAIr-models`. Pull requests to hotosm/fAIr-models come from a fork.
 
-- [`8885eff`](https://github.com/Maryemehab/fAIr-models/commit/8885eff9fb0ace4fc27cd3e5f35a9c4facb9002c) adds the model folder with the copied code.
-- [`c7b78f7`](https://github.com/Maryemehab/fAIr-models/commit/c7b78f7d0667fda6b2863e0cba7a9ab59f6f8502) switches the model to the MASSIMAL-only weights, with threshold 0.1.
+- [`57e4721`](https://github.com/Maryemehab/fAIr-models/commit/57e47216e68ce430b9976204c9993cd9d134597e) adds the model folder with the copied code.
+- [`6ed6222`](https://github.com/Maryemehab/fAIr-models/commit/6ed62224e1fa3770bd12c3bd19f21a2a8db7b86c) switches the model to the MASSIMAL-only weights, with threshold 0.1.
+- [`6212c4c`](https://github.com/Maryemehab/fAIr-models/commit/6212c4c34c3f334b167469a2045dfab8e2cac809) moves the serving functions into `predict.py` and updates the model to hotosm's new rules.
+
+The branch was rebased onto hotosm's latest `develop` on 20 December 2026, so the commit IDs changed.
 
 ## Copied modules
 
@@ -18,6 +21,7 @@ The code is in two commits on the branch [`model/seagrass-convnextv2-upernet`](h
 | `decode.py` | The probability map → polygons in model pixels |
 | `georef.py` | Model pixels → chip pixels → EPSG:4326 polygons |
 | `postprocess.py` | Polygons → a GeoJSON FeatureCollection with `class`, `confidence` and `area_m2` |
+| `predict.py` | `preprocess`, `postprocess` and `predict`, the functions fAIr's serving imports (added in `6212c4c`) |
 | `dataset.py` | Chips and labels: listing, the spatial split, drawing label masks (unannotated `"label": "ignore"` polygons are left out) |
 | `augment.py` | Training-time changes to a tile and its mask |
 | `segmentation_dataset.py` | Tiles and labels as torch datasets |
@@ -67,3 +71,4 @@ The 0.701 on MASSIMAL validation is also the IoU recorded for the best training 
 - Running the model on the 25-chip sample gives 31 polygons with `class`, `confidence` and `area_m2`, and they pass fAIr's format check.
 - The model tests pass (9 of 9), in WSL Ubuntu, because Windows Application Control blocks rasterio on this computer.
 - ruff and ty (with CI's options) report no errors.
+- After the rebase onto the latest `develop`, the copy still passes: the model tests (9 of 9), `validate_model.py` and `validate_stac_items.py`.

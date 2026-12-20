@@ -71,6 +71,22 @@ The validator parses the code and fails when one of these names is missing.
   - times `predict` on 25 sample chips with 2 CPU and 3 Gi, and checks the parameter and FLOP counts.
 - `test-model.yml` deploys the model on a test stack and runs `just example <model>`.
 
+## Update: the new rules in `develop` (20 December 2026)
+
+hotosm changed the model contract in `develop` (`docs/contributing/model.md` and `model-item.md`). The seagrass model was updated to follow it in [`6212c4c`](https://github.com/Maryemehab/fAIr-models/commit/6212c4c34c3f334b167469a2045dfab8e2cac809):
+
+- **`predict.py`** holds `predict`, `preprocess` and `postprocess` and imports nothing from ZenML or MLflow, because serving imports it; `pipeline.py` re-exports them. `validate_model.py` fails without it.
+- **`train_model`** calls `log_loss_history(train_losses, val_losses)`, which feeds fAIr's loss chart; the integration test fails without it.
+- **`evaluate_model`** scores the test split when the dataset has one, otherwise validation, and logs the base model's scores with `log_baseline_metrics`.
+- **`fair:hyperparameters_spec`** declares at most 10 settings, one per `mlm:hyperparameters` key. `epochs`, `batch_size`, `learning_rate` and `confidence_threshold` are required, and `val_ratio` is recommended.
+- **`fair:metrics`** gives the base model's held-out score for every metric, and `fair:split` its train, validation and test counts.
+- **A `splits` asset** maps the base model's train, validate and test areas (GeoJSON with `ml-aoi:split`).
+- **One `fair:finetune-example` link** points to a Guru-format dataset item outside the train split, which users can fine-tune on.
+- **`mlm:entrypoint`** on the `source-code` asset names the inference function.
+- **Weights and external links** are pinned to a commit.
+- **The Dockerfile** declares `ARG FAIR_PY_OPS_VERSION=0.6.0` once at the top, installs with `uv pip install --no-sources`, and the inference stage copies `models/__init__.py` and `predict.py`.
+- **The pull request** follows `.github/pull_request_template.md` and changes one model directory.
+
 ## Zoom
 
 fAIr serves and previews at zoom 14–22, and the seagrass model is trained at zoom 23 (1.84 cm per pixel). The manager accepted zoom 23. The model keeps zoom 23 and upscales zoom-22 tiles ×2 (and zoom-21 tiles ×4) when fAIr serves them.

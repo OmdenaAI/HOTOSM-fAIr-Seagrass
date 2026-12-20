@@ -2,7 +2,7 @@
 
 Every trainable model in [hotosm/fAIr-models](https://github.com/hotosm/fAIr-models) ships a small sample dataset in `models/<model>/sample/`. CI fine-tunes and predicts on it, and times `predict` on 25 of its chips to check the model's speed. The rules are in `docs/contributing/model.md`, section "Sample Dataset" (see [fair_models_requirements.md](fair_models_requirements.md)): at least 25 chips per input, under 5 MiB, valid STAC, and labels that match the model's classes.
 
-The sample is in commit [`8885eff`](https://github.com/Maryemehab/fAIr-models/commit/8885eff9fb0ace4fc27cd3e5f35a9c4facb9002c), and [`ea4c715`](https://github.com/Maryemehab/fAIr-models/commit/ea4c715a282f5d7c0dcd632d24b2428e8e90b7a4) corrected the description of its labels after the switch to the MASSIMAL-only weights. Both are on the branch [`model/seagrass-convnextv2-upernet`](https://github.com/Maryemehab/fAIr-models/tree/model/seagrass-convnextv2-upernet) of the fork `Maryemehab/fAIr-models`, because pull requests to hotosm/fAIr-models come from a fork.
+The sample is in commit [`57e4721`](https://github.com/Maryemehab/fAIr-models/commit/57e47216e68ce430b9976204c9993cd9d134597e), and [`859df2d`](https://github.com/Maryemehab/fAIr-models/commit/859df2d83cf3822e41a52e49046d92557a60ad67) corrected the description of its labels after the switch to the MASSIMAL-only weights. Both are on the branch [`model/seagrass-convnextv2-upernet`](https://github.com/Maryemehab/fAIr-models/tree/model/seagrass-convnextv2-upernet) of the fork `Maryemehab/fAIr-models`, because pull requests to hotosm/fAIr-models come from a fork. The branch was rebased onto hotosm's latest `develop` on 20 December 2026, so the commit IDs changed; the sample itself did not change.
 
 ## What is in `sample/`
 
