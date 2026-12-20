@@ -39,7 +39,7 @@ What changed in the copy:
 - **Resolution:** `model_gsd_m` is 0.0184 m per pixel, zoom 23 at Timor-Leste. fAIr serves at most zoom 22, so zoom-22 and zoom-21 tiles are upscaled ×2 and ×4 before prediction. Coarser tiles raise an error. The manager accepted zoom 23.
 - **Weights:** the MASSIMAL-only model (`convnextv2_maspre_pretrain`). The encoder started from ImageNet weights, then the whole model was trained on MASSIMAL (Norway). It has never been trained on fAIr data.
 - **Threshold:** 0.1, the best F1 when those weights were scored on the fAIr validation chips (thresholds 0.1 to 0.9 tried). It is set in `params.py`, `decode.py` and `stac-item.json`. After fine-tuning on fAIr data, about 0.3 works better.
-- **Polygon cleaning:** `min_area_m2` 0.25, `fill_holes_m2` 0.25, `simplify_m` 0.06, `open_m` 0.03 and `close_m` 0.06. Users can change them in fAIr.
+- **Polygon cleaning:** `min_area_m2` 0.25, `fill_holes_m2` 0.25, `simplify_m` 0.06, `open_m` 0.03 and `close_m` 0.06. Users can change `min_area_m2` and `simplify_m` in fAIr, together with `confidence_threshold`, because `stac-item.json` declares them. The other three are not declared, so fAIr keeps their defaults.
 
 ## Output
 

@@ -25,7 +25,7 @@ The pipelines are ZenML `@pipeline` functions.
 
 - **`preprocess`** turns one chip into 256 × 256 windows in [0, 1] at zoom 23 (0.0184 m per pixel). Tiles at zoom 22 or 21, the zooms fAIr serves at most, are upscaled ×2 or ×4 first. A coarser tile raises an error.
 - **`postprocess`** turns the probabilities into seagrass polygons in EPSG:4326, each with `class`, `confidence` and `area_m2` (geodesic, in m²).
-- **`predict`** runs both on every chip of `input_images["image"]`. These settings can be changed: `confidence_threshold`, `min_area_m2`, `fill_holes_m2`, `simplify_m`, `open_m` and `close_m`.
+- **`predict`** runs both on every chip of `input_images["image"]`. Users can change three settings in fAIr: `confidence_threshold`, `min_area_m2` and `simplify_m`, the ones declared in `stac-item.json`. `predict` also reads `fill_holes_m2`, `open_m` and `close_m`, but they are not declared, so fAIr rejects them as unknown and they keep their defaults (0.25 m², 0.03 m and 0.06 m).
 
 ## Edge case: a dataset too small to split
 
