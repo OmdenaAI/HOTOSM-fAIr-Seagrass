@@ -1,12 +1,14 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "ss-hot"
-version = "0.1.0"
-description = "Reusable seagrass semantic segmentation helpers (UPerNet on a ConvNeXt-Tiny encoder) for HOT fAIr model onboarding."
+version = "0.2.0"
+description = "Reusable seagrass semantic segmentation helpers (UPerNet on a ConvNeXt V2-Tiny encoder) for HOT fAIr model onboarding."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 # Inference core only (the CPU serving image installs just this plus onnxruntime, which the fAIr serving
 # base provides): numpy/Pillow for preprocessing, rasterio/pyproj for georeferencing. No torch.
@@ -45,4 +47,4 @@ addopts = "-m 'not integration'"
 markers = ["integration: needs the train extra, downloaded weights or local data (opt-in)"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120

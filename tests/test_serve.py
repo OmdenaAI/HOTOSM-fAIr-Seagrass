@@ -56,7 +56,7 @@ def test_predict_then_postprocess_is_one_feature_collection(write_chip, tmp_path
     collection = postprocess_outputs(predict_session(FakeSession(0.9), folder, None), None)
     assert collection["type"] == "FeatureCollection" and len(collection["features"]) == 1
     feature = collection["features"][0]
-    assert feature["properties"]["class_name"] == "seagrass" and feature["properties"]["confidence"] == 0.9
+    assert feature["properties"]["class"] == 1 and feature["properties"]["confidence"] == 0.9
     empty = postprocess_outputs(predict_session(FakeSession(), folder, None), None)
     assert empty == {"type": "FeatureCollection", "features": []}
 

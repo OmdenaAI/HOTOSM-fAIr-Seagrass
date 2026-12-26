@@ -16,8 +16,7 @@ def ring_to_chip_pixels(ring: np.ndarray, meta: PreprocessMeta) -> np.ndarray:
 def polygons_to_chip_pixels(polygons: list[dict[str, Any]], meta: PreprocessMeta) -> list[dict[str, Any]]:
     """Polygons in model-input pixels -> the same polygons in source-chip pixels."""
     return [
-        {**polygon, "rings": [ring_to_chip_pixels(ring, meta) for ring in polygon["rings"]]}
-        for polygon in polygons
+        {**polygon, "rings": [ring_to_chip_pixels(ring, meta) for ring in polygon["rings"]]} for polygon in polygons
     ]
 
 

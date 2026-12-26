@@ -1,4 +1,4 @@
-"""Fine-tuning of the seagrass UPerNet (needs the `train` extra; import explicitly, not from `ss_hot`).
+"""Fine-tuning of the seagrass UPerNet (needs torch and timm; the serving image does not import it).
 
 Recipe (see docs/research.md, model): AdamW with no weight decay on norms and biases, a linear warmup then cosine
 decay stepped per batch, gradient clipping, mixed precision on CUDA, binary cross-entropy plus Dice, and the best epoch
@@ -22,7 +22,7 @@ import torch.nn.functional as functional
 
 from .dataset import IGNORE, SEAGRASS, LabelSource
 from .export import build_model
-from .model import encoder_stage_modules
+from .model import SeagrassUPerNet, encoder_stage_modules
 from .params import ENCODER_STAGES, PreprocessParams, TrainParams
 from .segmentation_dataset import EvalTiles, TrainTiles
 
@@ -54,7 +54,7 @@ def _resolve_device(requested: str) -> str:
 
 
 def _ensure_visible_progress() -> None:
-    """Make INFO progress visible when the host configured no logging (a bare container step); leave it alone if it did."""
+    """Make INFO progress visible when the host configured no logging (a bare container step); else leave it alone."""
     if not log.isEnabledFor(logging.INFO):
         log.setLevel(logging.INFO)
     if not logging.getLogger().handlers and not log.handlers:
@@ -64,8 +64,8 @@ def _ensure_visible_progress() -> None:
         log.propagate = False
 
 
-def freeze(model: torch.nn.Module, *, freeze_encoder: bool, unfreeze_from: str = "none") -> None:
-    """With `freeze_encoder`, freeze the encoder except the ConvNeXt stages from `unfreeze_from` on; the decoder trains."""
+def freeze(model: SeagrassUPerNet, *, freeze_encoder: bool, unfreeze_from: str = "none") -> None:
+    """With `freeze_encoder`, freeze the encoder but its stages from `unfreeze_from` on; the decoder trains."""
     if not freeze_encoder:
         return
     for param in model.encoder.parameters():
@@ -77,19 +77,17 @@ def freeze(model: torch.nn.Module, *, freeze_encoder: bool, unfreeze_from: str =
                 param.requires_grad_(True)
 
 
-def encoder_lr_factors(model: torch.nn.Module, layer_decay: float) -> dict[int, float]:
+def encoder_lr_factors(model: SeagrassUPerNet, layer_decay: float) -> dict[int, float]:
     """Learning-rate factor of every encoder parameter (by `id`): stage i x `layer_decay ** (4 - i)`, stem ** 5."""
     stages = encoder_stage_modules(model)
-    factors = {
-        id(param): layer_decay**5 for param in model.encoder.parameters()
-    }  # the stem and anything else
+    factors = {id(param): layer_decay**5 for param in model.encoder.parameters()}  # the stem and anything else
     for index, name in enumerate(ENCODER_STAGES):
         for param in stages[name].parameters():
             factors[id(param)] = layer_decay ** (len(ENCODER_STAGES) - index)
     return factors
 
 
-def optimizer_groups(model: torch.nn.Module, cfg: TrainParams) -> list[dict[str, Any]]:
+def optimizer_groups(model: SeagrassUPerNet, cfg: TrainParams) -> list[dict[str, Any]]:
     """AdamW groups: the decoder at `learning_rate`; each encoder parameter at `learning_rate * encoder_lr_factor`
     times its layer-wise decay; norms and biases (1-D parameters) get no weight decay."""
     encoder = encoder_lr_factors(model, cfg.layer_decay)
@@ -237,9 +235,9 @@ def train(
     (`checkpoint`, a `SeagrassUPerNet` state dict path or binary stream). `pre.model_gsd_m` must be the value used at
     serving time.
 
-    Progress goes to the `ss_hot.train` logger at INFO (visible even if the host configured nothing): a start summary,
+    Progress goes to this module's logger at INFO (visible even if the host configured nothing): a start summary,
     about 50 step lines per epoch, and one line per epoch. `on_epoch_end(epoch, metrics)` lets a pipeline step forward
-    the numbers to MLflow. Export the result with `ss_hot.export.export_onnx_bytes`.
+    the numbers to MLflow. Export the result with `export.export_onnx_bytes`.
     """
     _ensure_visible_progress()
     pre = pre or PreprocessParams()
@@ -248,12 +246,11 @@ def train(
         log.warning("training on CPU: expect it to be slow; fAIr training is meant to run on a GPU")
     torch.manual_seed(cfg.seed)
 
-    train_ds = TrainTiles(
-        train_images_dir, train_labels, pre, names=train_names, augment=cfg.augment, seed=cfg.seed
-    )
-    val_loader = None
+    train_ds = TrainTiles(train_images_dir, train_labels, pre, names=train_names, augment=cfg.augment, seed=cfg.seed)
+    val_loader, val_count = None, 0
     if val_images_dir is not None and val_labels is not None:
         val_ds = EvalTiles(val_images_dir, val_labels, pre, names=val_names)
+        val_count = len(val_ds)
         val_loader = torch.utils.data.DataLoader(val_ds, batch_size=1, shuffle=False, num_workers=num_workers)
     else:
         log.warning("no validation set: the best epoch is chosen by training loss")
@@ -266,9 +263,7 @@ def train(
     freeze(model, freeze_encoder=cfg.freeze_encoder, unfreeze_from=cfg.unfreeze_from)
     optimizer = torch.optim.AdamW(optimizer_groups(model, cfg), lr=cfg.learning_rate)
     steps_per_epoch = math.ceil(max(1, round(len(train_ds) * cfg.epoch_fraction)) / cfg.batch_size)
-    scheduler = lr_schedule(
-        optimizer, cfg.epochs * steps_per_epoch, cfg.warmup_steps, cfg.scheduler == "cosine"
-    )
+    scheduler = lr_schedule(optimizer, cfg.epochs * steps_per_epoch, cfg.warmup_steps, cfg.scheduler == "cosine")
     use_scaler = cfg.amp and device.startswith("cuda") and not torch.cuda.is_bf16_supported()
     scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
     trainable = sum(param.numel() for param in model.parameters() if param.requires_grad)
@@ -277,7 +272,7 @@ def train(
         "weight_decay=%g warmup=%d encoder_lr_factor=%g layer_decay=%g freeze_encoder=%s unfreeze_from=%s "
         "drop_path=%g amp=%s monitor=%s params=%.1fM trainable=%.1fM model_gsd_m=%g augment=%s pretrained=%s "
         "checkpoint=%s",
-        device, len(train_ds), len(val_loader.dataset) if val_loader else "none",
+        device, len(train_ds), val_count if val_loader else "none",
         cfg.batch_size, steps_per_epoch, cfg.epochs, cfg.learning_rate, cfg.weight_decay, cfg.warmup_steps,
         cfg.encoder_lr_factor, cfg.layer_decay, cfg.freeze_encoder, cfg.unfreeze_from, cfg.drop_path_rate, cfg.amp,
         cfg.monitor, sum(param.numel() for param in model.parameters()) / 1e6, trainable / 1e6, pre.model_gsd_m,
@@ -330,11 +325,7 @@ def train(
             best_state = {name: tensor.detach().cpu().clone() for name, tensor in model.state_dict().items()}
         else:
             patience_left -= 1
-        vram = (
-            f" peak_gpu_mem={torch.cuda.max_memory_allocated() / 1e9:.1f}GB"
-            if device.startswith("cuda")
-            else ""
-        )
+        vram = f" peak_gpu_mem={torch.cuda.max_memory_allocated() / 1e9:.1f}GB" if device.startswith("cuda") else ""
         log.info(
             "%s done in %s: %s best %s=%.4f (epoch %d) %s patience_left=%d%s",
             tag, _hms(time.time() - epoch_started), " ".join(f"{k}={v:.4f}" for k, v in metrics.items()),

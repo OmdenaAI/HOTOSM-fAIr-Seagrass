@@ -1,4 +1,4 @@
-"""Dataset helpers for ss-hot (numpy, pyproj and rasterio only, no torch; safe to import at serving time).
+"""Dataset helpers for the seagrass model (numpy, pyproj and rasterio only, no torch; safe to import at serving time).
 
 The fAIr layout: georeferenced RGB GeoTIFF chips `OAM-<x>-<y>-<z>.tif` and one `labels.geojson` of seagrass polygons
 (`LabelSource`). Each chip's labels become a `uint8` mask of `BACKGROUND` (0) and `SEAGRASS` (1), drawn at the size of
@@ -28,6 +28,8 @@ from .tiles import OAM_TILE_RE, chip_scale
 CHIP_PATTERNS = ("*.tif", "*.tiff", "*.png", "*.jpg", "*.jpeg")
 BACKGROUND, SEAGRASS, IGNORE = 0, 1, 255
 IGNORE_LABEL = "ignore"  # feature property `label` that marks a not-annotated polygon
+# fAIr sets `label` to the class value of the model class a feature matched; background features are left out.
+BACKGROUND_LABELS = (BACKGROUND, str(BACKGROUND), "background")
 
 
 def list_chip_paths(root: str | Path, names: Sequence[str] | None = None) -> list[Path]:
@@ -56,9 +58,7 @@ def spatial_split(
         match = OAM_TILE_RE.match(name)
         if match is None:
             raise ValueError(f"chip name {name!r} does not match OAM-<x>-<y>-<z>.<ext>")
-        blocks.setdefault((int(match.group(1)) // block_size, int(match.group(2)) // block_size), []).append(
-            name
-        )
+        blocks.setdefault((int(match.group(1)) // block_size, int(match.group(2)) // block_size), []).append(name)
     order = sorted(blocks)
     np.random.default_rng(seed).shuffle(order)
     target = max(1, int(len(chip_names) * val_ratio)) if chip_names else 0
@@ -101,7 +101,10 @@ def read_label_features(labels_geojson: str | Path) -> tuple[list[list[np.ndarra
         if not isinstance(geometry, dict):
             continue
         properties = feature.get("properties") or {}
-        value = IGNORE if isinstance(properties, dict) and properties.get("label") == IGNORE_LABEL else SEAGRASS
+        label = properties.get("label") if isinstance(properties, dict) else None
+        if label in BACKGROUND_LABELS:
+            continue
+        value = IGNORE if label == IGNORE_LABEL else SEAGRASS
         parts = {"Polygon": [geometry.get("coordinates")], "MultiPolygon": geometry.get("coordinates")}.get(
             geometry.get("type"), []
         )
@@ -110,9 +113,7 @@ def read_label_features(labels_geojson: str | Path) -> tuple[list[list[np.ndarra
                 polygons.append([np.asarray(ring, dtype=float)[:, :2] for ring in rings])
                 values.append(value)
     crs = (
-        collection.get("crs", {}).get("properties", {}).get("name")
-        if isinstance(collection.get("crs"), dict)
-        else None
+        collection.get("crs", {}).get("properties", {}).get("name") if isinstance(collection.get("crs"), dict) else None
     )
     return polygons, values, crs or "EPSG:4326"
 
@@ -160,28 +161,19 @@ class LabelSource:
             t, crs, (west, south, east, north) = src.transform, src.crs, src.bounds
             sx, sy = src.width / width, src.height / height
         polygons, bounds = self._in_crs(crs)
-        near = (
-            (bounds[:, 0] <= east)
-            & (bounds[:, 2] >= west)
-            & (bounds[:, 1] <= north)
-            & (bounds[:, 3] >= south)
-        )
+        near = (bounds[:, 0] <= east) & (bounds[:, 2] >= west) & (bounds[:, 1] <= north) & (bounds[:, 3] >= south)
         values = self.values or [SEAGRASS] * len(polygons)
         order = sorted(np.flatnonzero(near), key=lambda i: values[i] == IGNORE)  # ignore drawn last, on top
-        shapes = [({"type": "Polygon", "coordinates": [ring.tolist() for ring in polygons[i]]}, values[i]) for i in order]
+        shapes = [
+            ({"type": "Polygon", "coordinates": [ring.tolist() for ring in polygons[i]]}, values[i]) for i in order
+        ]
         if not shapes:
             return np.zeros((height, width), dtype=np.uint8)
-        transform = Affine(
-            t.a * sx, t.b * sy, t.c, t.d * sx, t.e * sy, t.f
-        )  # the chip's transform, scaled pixels
-        return rasterize(
-            shapes, out_shape=(height, width), transform=transform, fill=BACKGROUND, dtype="uint8"
-        )
+        transform = Affine(t.a * sx, t.b * sy, t.c, t.d * sx, t.e * sy, t.f)  # the chip's transform, scaled pixels
+        return rasterize(shapes, out_shape=(height, width), transform=transform, fill=BACKGROUND, dtype="uint8")
 
 
-def scale_pair(
-    chip_path: str | Path, labels: LabelSource, pre: PreprocessParams
-) -> tuple[np.ndarray, np.ndarray]:
+def scale_pair(chip_path: str | Path, labels: LabelSource, pre: PreprocessParams) -> tuple[np.ndarray, np.ndarray]:
     """A chip scaled exactly as at serving time and its mask at that size: `(3, H', W')` float32, `(H', W')` uint8."""
     path = Path(chip_path)
     rgb, _, _ = read_chip(path)

@@ -28,9 +28,7 @@ def test_the_mask_moves_with_the_image():
     image, mask = _pair()
     params = AugmentParams(orientation="dihedral", cutmix_prob=1.0)
     for seed in range(8):
-        out_image, out_mask = augment_chip_and_mask(
-            image, mask, np.random.default_rng(seed), params, _pair(seed=9)
-        )
+        out_image, out_mask = augment_chip_and_mask(image, mask, np.random.default_rng(seed), params, _pair(seed=9))
         assert np.array_equal(out_image[0], out_mask.astype(np.float32))
 
 
@@ -50,9 +48,7 @@ def test_cutmix_pastes_a_box_of_the_partner():
     image, mask = np.zeros((3, 64, 64), np.float32), np.zeros((64, 64), np.uint8)
     partner = (np.ones((3, 64, 64), np.float32), np.ones((64, 64), np.uint8))
     pasted = [
-        augment_chip_and_mask(
-            image, mask, np.random.default_rng(seed), AugmentParams(cutmix_prob=1.0), partner
-        )
+        augment_chip_and_mask(image, mask, np.random.default_rng(seed), AugmentParams(cutmix_prob=1.0), partner)
         for seed in range(10)
     ]
     assert all(np.array_equal(out_image[0], out_mask) for out_image, out_mask in pasted)
@@ -75,9 +71,7 @@ def test_colour_steps_touch_only_the_image_and_stay_in_range():
     image, mask = _pair()
     params = AugmentParams(photometric=0.3, histogram_prob=1.0, lowres_prob=1.0, degrade_prob=1.0)
     for seed in range(6):
-        out_image, out_mask = augment_chip_and_mask(
-            image, mask, np.random.default_rng(seed), params, _pair(seed=5)
-        )
+        out_image, out_mask = augment_chip_and_mask(image, mask, np.random.default_rng(seed), params, _pair(seed=5))
         assert np.array_equal(out_mask, mask) and out_image.dtype == np.float32
         assert 0.0 <= out_image.min() and out_image.max() <= 1.0
         assert not np.array_equal(out_image, image)

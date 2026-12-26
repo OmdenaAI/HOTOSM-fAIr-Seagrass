@@ -1,25 +1,26 @@
-"""Constants, defaults and dict -> dataclass parsing for `ss-hot`.
+"""Constants, defaults and dict -> dataclass parsing for the seagrass model (from the `ss-hot` library).
 
-Parsers tolerate `None` and missing keys and apply the defaults below. The encoder is a ConvNeXt-Tiny trained on
+Parsers tolerate `None` and missing keys and apply the defaults below. The encoder is a ConvNeXt V2-Tiny trained on
 ImageNet, so the normalisation is the ImageNet one; it runs inside the exported ONNX graph.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any
 
 # --- encoder constants (not stored in the checkpoint) ---
 IMAGE_MEAN = (0.485, 0.456, 0.406)
 IMAGE_STD = (0.229, 0.224, 0.225)
 
 # --- scale policy ---
-# Ground size of one model-input pixel: the training tiles' own resolution (256 px zoom-24 tiles at the latitude of
-# Timor-Leste, 0.920-0.923 cm). Training and serving use it, so the model always sees seagrass at one scale.
-MODEL_GSD_M = 0.0092
-# A tile whose resolution is within this fraction of `model_gsd_m` is used as it is (no resampling); our zoom-24
+# Ground size of one model-input pixel: the training tiles' own resolution (256 px zoom-23 tiles at the latitude of
+# Timor-Leste, about 1.84 cm). Training and serving use it, so the model always sees seagrass at one scale.
+MODEL_GSD_M = 0.0184
+# A tile whose resolution is within this fraction of `model_gsd_m` is used as it is (no resampling); the zoom-23
 # training tiles are within 0.4%.
 SCALE_TOLERANCE = 0.02
-# A tile that would need more upscaling than this is refused: zoom 22 (x 4.0 near the equator) is accepted, zoom 21
-# (x 8.1) is not. The training `lowres_max` covers up to this factor.
+# A tile that would need more upscaling than this is refused: zoom 22 (x 2.0 near the equator) and zoom 21 (x 4.0)
+# are accepted, zoom 20 (x 8.0) is not. The training `lowres_max` covers up to this factor.
 MAX_SCALE = 5.0
 
 # --- the exported graph ---
@@ -67,7 +68,7 @@ class PostprocessParams:
     """How the seagrass probability becomes polygons, in ground units (outside the ONNX graph, so all of it stays
     tunable). `postprocess.py` converts the sizes to model pixels with `model_gsd_m`."""
 
-    threshold: float = 0.5  # a pixel is seagrass from this probability on (set it from the validation sweep)
+    threshold: float = 0.1  # a pixel is seagrass from this probability on (best F1 of the fAIr validation sweep)
     min_area_m2: float = 0.25  # polygons smaller than this are dropped
     fill_holes_m2: float = 0.25  # interior holes smaller than this are filled
     simplify_m: float = 0.06  # Douglas-Peucker tolerance (0 keeps every pixel edge)
@@ -77,12 +78,12 @@ class PostprocessParams:
 
 @dataclass(frozen=True)
 class TrainParams:
-    """Fine-tuning knobs for UPerNet on ConvNeXt-Tiny (see docs/research.md).
+    """Fine-tuning knobs for UPerNet on ConvNeXt V2-Tiny.
 
     By default the encoder is frozen and only the decoder trains (`freeze_encoder`), so fine-tuning on a new site does
     not erase what the encoder learnt; `unfreeze_from` lets the ConvNeXt stages from that one on train as well. With
     `freeze_encoder=False` the whole network trains, the encoder at `encoder_lr_factor` of the decoder's learning
-    rate with a layer-wise decay. See docs/tuning.md.
+    rate with a layer-wise decay.
     """
 
     epochs: int = 40
@@ -94,23 +95,15 @@ class TrainParams:
     warmup_steps: int = 400  # linear learning-rate ramp over the first batches (0 = none)
     freeze_encoder: bool = True
     unfreeze_from: str = "none"  # with freeze_encoder: still train ConvNeXt stages from this one on
-    encoder_lr_factor: float = (
-        1.0  # learning-rate multiplier for the whole encoder (1.0 = same as the decoder)
-    )
-    layer_decay: float = (
-        0.9  # encoder stage i trains at x layer_decay ** (4 - i), the stem at ** 5 (1.0 = off)
-    )
+    encoder_lr_factor: float = 1.0  # learning-rate multiplier for the whole encoder (1.0 = same as the decoder)
+    layer_decay: float = 0.9  # encoder stage i trains at x layer_decay ** (4 - i), the stem at ** 5 (1.0 = off)
     drop_path_rate: float = 0.1  # stochastic depth in the ConvNeXt blocks during training
     early_stop_patience: int = 8  # epochs without a better monitored value before stopping
-    monitor: str = (
-        "val_iou"  # "val_iou" (higher is better) or "val_loss"; train loss without a validation set
-    )
+    monitor: str = "val_iou"  # "val_iou" (higher is better) or "val_loss"; train loss without a validation set
     epoch_fraction: float = 1.0  # each epoch trains on a fresh random fraction of the tiles (1.0 = all)
-    dice_weight: float = (
-        1.0  # weight of the Dice loss next to the binary cross-entropy (0 = cross-entropy only)
-    )
+    dice_weight: float = 1.0  # weight of the Dice loss next to the binary cross-entropy (0 = cross-entropy only)
     amp: bool = True  # mixed precision on CUDA (ignored on CPU)
-    # The seagrass augmentation preset (docs/augmentation.md); every step can be switched off with 0 / "none".
+    # The seagrass augmentation preset; every step can be switched off with 0 / "none".
     orientation: str = "dihedral"
     photometric: float = 0.2
     scale_jitter: float = 0.25
@@ -183,9 +176,7 @@ def parse_postprocess_params(params: Mapping[str, Any] | None) -> PostprocessPar
         key: _as_float(_get(given, (key,), getattr(PostprocessParams, key)))
         for key in ("min_area_m2", "fill_holes_m2", "simplify_m", "open_m", "close_m")
     }
-    _check(
-        (("threshold", 0.0 <= threshold <= 1.0, threshold),) + tuple((k, v >= 0, v) for k, v in sizes.items())
-    )
+    _check((("threshold", 0.0 <= threshold <= 1.0, threshold), *((k, v >= 0, v) for k, v in sizes.items())))
     return PostprocessParams(threshold=threshold, **sizes)
 
 
@@ -200,7 +191,8 @@ def parse_augment_params(params: Mapping[str, Any] | None, defaults: Any = None)
         ("photometric", 0.0 <= values["photometric"] < 1.0, values["photometric"]),
         ("scale_jitter", 0.0 <= values["scale_jitter"] <= 1.0, values["scale_jitter"]),
         ("lowres_max", 1.0 <= values["lowres_max"] <= 8.0, values["lowres_max"]),
-    ) + tuple((key, 0.0 <= values[key] <= 1.0, values[key]) for key in probabilities))  # fmt: skip
+        *((key, 0.0 <= values[key] <= 1.0, values[key]) for key in probabilities),
+    ))  # fmt: skip
     return AugmentParams(orientation=orientation, **values)
 
 
@@ -234,7 +226,7 @@ def parse_train_params(params: Mapping[str, Any] | None) -> TrainParams:
         ("max_grad_norm", max_grad_norm >= 0, max_grad_norm),
         ("scheduler", scheduler in ("cosine", "none"), scheduler),
         ("warmup_steps", warmup_steps >= 0, warmup_steps),
-        ("unfreeze_from", unfreeze_from in ENCODER_STAGES + ("none",), unfreeze_from),
+        ("unfreeze_from", unfreeze_from in (*ENCODER_STAGES, "none"), unfreeze_from),
         ("encoder_lr_factor", 0.0 < encoder_lr_factor <= 1.0, encoder_lr_factor),
         ("layer_decay", 0.0 < layer_decay <= 1.0, layer_decay),
         ("drop_path_rate", 0.0 <= drop_path_rate < 1.0, drop_path_rate),

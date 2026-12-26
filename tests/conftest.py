@@ -11,10 +11,10 @@ ORIGIN_X, ORIGIN_Y = (
     2_000_000.0,
 )  # top-left corner of the synthetic georeferenced chips, EPSG:3857, 1 m pixels
 
-# A zoom-24 training chip in Timor-Leste: 0.923 cm pixels, within 2% of the model resolution, so it is not resampled.
-CHIP_NAME = "OAM-14246392-8787682-24.tif"
-# A zoom-22 chip near the equator: 3.73 cm pixels, upscaled x 4.06 (256 -> 1039 px) to the model resolution.
-COARSE_NAME = "OAM-2097152-2097152-22.tif"
+# A zoom-23 training chip in Timor-Leste: 1.84 cm pixels, within 2% of the model resolution, so it is not resampled.
+CHIP_NAME = "OAM-7123196-4393841-23.tif"
+# A zoom-21 chip near the equator: 7.47 cm pixels, upscaled x 4.06 (256 -> 1039 px) to the model resolution.
+COARSE_NAME = "OAM-1048576-1048576-21.tif"
 
 
 class FakeSession:
@@ -72,9 +72,7 @@ def write_chip(tmp_path):
 def lon_lat(col: float, row: float) -> list[float]:
     """Longitude and latitude of pixel `(col, row)` counted from the shared origin of the synthetic chips."""
     return list(
-        Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True).transform(
-            ORIGIN_X + col, ORIGIN_Y - row
-        )
+        Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True).transform(ORIGIN_X + col, ORIGIN_Y - row)
     )
 
 
@@ -98,13 +96,13 @@ def write_labels(
 
 @pytest.fixture
 def fair_dataset(tmp_path, write_chip):
-    """The fAIr layout: a 2 x 2 grid of georeferenced 256 px zoom-24 chips and one `labels.geojson` whose single
+    """The fAIr layout: a 2 x 2 grid of georeferenced 256 px zoom-23 chips and one `labels.geojson` whose single
     polygon covers the left column (seagrass) and not the right one."""
     chips, labels = tmp_path / "chips", tmp_path / "labels" / "labels.geojson"
     names = []
     for dx in range(2):
         for dy in range(2):
-            name = f"OAM-{2**23 + dx}-{2**23 + dy}-24.tif"
+            name = f"OAM-{2**22 + dx}-{2**22 + dy}-23.tif"
             write_chip(name=name, folder=chips, seed=dx * 2 + dy, origin=(256 * dx, 256 * dy))
             names.append(name)
     write_labels(labels, [(0, 0, 256, 512)])

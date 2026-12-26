@@ -12,9 +12,7 @@ def test_labels_are_drawn_on_each_chip_from_one_geojson(fair_dataset):
     source = LabelSource.from_path(labels.parent)  # a folder holding one GeoJSON works too
     assert len(source.polygons) == 1
     left, right = chips / names[0], chips / names[-1]
-    assert (source.mask(left, 256, 256) == SEAGRASS).all() and (
-        source.mask(right, 256, 256) == BACKGROUND
-    ).all()
+    assert (source.mask(left, 256, 256) == SEAGRASS).all() and (source.mask(right, 256, 256) == BACKGROUND).all()
 
 
 def test_masks_are_drawn_at_the_scaled_size(write_chip, tmp_path):

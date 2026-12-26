@@ -31,9 +31,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="a SeagrassUPerNet state dict (<name>.pt)",
     )
     parser.add_argument("--out", required=True, type=Path, help="the .onnx file to write")
-    parser.add_argument(
-        "--check", action="store_true", help="compare onnxruntime with torch on random windows"
-    )
+    parser.add_argument("--check", action="store_true", help="compare onnxruntime with torch on random windows")
     return parser
 
 
@@ -63,9 +61,7 @@ def main() -> None:
     if args.check:
         difference = _parity(model, data)
         if difference >= PARITY_TOLERANCE:
-            raise SystemExit(
-                f"ONNX differs from torch by {difference:.2e} (limit {PARITY_TOLERANCE:.0e}); not written"
-            )
+            raise SystemExit(f"ONNX differs from torch by {difference:.2e} (limit {PARITY_TOLERANCE:.0e}); not written")
         log.info("parity: largest difference %.2e", difference)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(data)

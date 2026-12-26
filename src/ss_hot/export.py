@@ -23,9 +23,7 @@ INPUT_NAME = "image"
 OUTPUT_NAME = "probability"
 
 
-def build_model(
-    *, pretrained: bool = False, weights: str | Path | BinaryIO | None = None, drop_path_rate: float = 0.0
-):
+def build_model(*, pretrained: bool = False, weights: str | Path | BinaryIO | None = None, drop_path_rate: float = 0.0):
     """A `SeagrassUPerNet` in eval mode: ImageNet encoder weights (`pretrained`, downloaded by timm from the Hugging
     Face Hub on first use), a saved `SeagrassUPerNet` state dict (`weights`, a path or binary stream), or random."""
     import torch
@@ -33,9 +31,7 @@ def build_model(
     from .model import SeagrassUPerNet
 
     if pretrained and weights is not None:
-        raise ValueError(
-            "give either pretrained (to start a new model) or weights (to continue one), not both"
-        )
+        raise ValueError("give either pretrained (to start a new model) or weights (to continue one), not both")
     model = SeagrassUPerNet(pretrained=pretrained, drop_path_rate=drop_path_rate)
     if weights is not None:
         model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True), strict=True)
@@ -67,7 +63,7 @@ def export_onnx_bytes(model, *, opset: int = OPSET, window: int = WINDOW_PX) -> 
     network = probability_network(model).cpu()
     example = torch.rand(2, 3, window, window)
     with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "ss_hot.onnx"
+        path = Path(folder) / "seagrass.onnx"
         torch.onnx.export(
             network, (example,), str(path), input_names=[INPUT_NAME], output_names=[OUTPUT_NAME],
             dynamic_axes={INPUT_NAME: {0: "batch"}, OUTPUT_NAME: {0: "batch"}}, opset_version=opset, dynamo=False,

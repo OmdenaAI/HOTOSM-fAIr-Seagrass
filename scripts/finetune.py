@@ -29,9 +29,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--train-labels", required=True, type=Path)
     parser.add_argument("--val-images", type=Path)
     parser.add_argument("--val-labels", type=Path)
-    parser.add_argument(
-        "--weights", type=Path, help="a <name>.pt to continue; default: ImageNet encoder weights"
-    )
+    parser.add_argument("--weights", type=Path, help="a <name>.pt to continue; default: ImageNet encoder weights")
     parser.add_argument("--out", required=True, type=Path, help="output folder; must be empty or new")
     parser.add_argument("--name", default="seagrass_upernet", help="output file stem")
     parser.add_argument("--params", default="{}", help="JSON of TrainParams and PreprocessParams keys")
@@ -60,9 +58,7 @@ def main() -> None:
     (args.out / f"{args.name}.onnx").write_bytes(export_onnx_bytes(result.model))
     history = {**result.history, "best_epoch": result.best_epoch + 1, "best_value": result.best_value}
     (args.out / "history.json").write_text(json.dumps(history, indent=2), encoding="utf-8")
-    logging.getLogger("finetune").info(
-        "wrote %s.pt, %s.onnx and history.json in %s", args.name, args.name, args.out
-    )
+    logging.getLogger("finetune").info("wrote %s.pt, %s.onnx and history.json in %s", args.name, args.name, args.out)
 
 
 if __name__ == "__main__":

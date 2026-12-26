@@ -5,9 +5,10 @@ optional opening / closing of the mask, the tracing of the pixel edges, the mini
 and the simplification (`DecodeParams`, in model pixels; `postprocess.py` converts the ground-unit
 `PostprocessParams` to it).
 
-A polygon is a dict `{"rings", "confidence", "class_id"}`: `rings` is a list of `(N, 2)` arrays of `(col, row)` vertices,
-the exterior first and then its holes, each with its first vertex repeated at the end; `confidence` is the mean seagrass
-probability over the polygon's pixels. In order of use: `threshold_mask`, `open_mask`, `close_mask`, `trace_polygons`, `simplify_ring`, `polygon_confidence`, `decode_polygons`.
+A polygon is a dict `{"rings", "confidence", "class_id"}`: `rings` is a list of `(N, 2)` arrays of `(col, row)`
+vertices, the exterior first and then its holes, each with its first vertex repeated at the end; `confidence` is the
+mean seagrass probability over the polygon's pixels. In order of use: `threshold_mask`, `open_mask`, `close_mask`,
+`trace_polygons`, `simplify_ring`, `polygon_confidence`, `decode_polygons`.
 """
 
 from dataclasses import dataclass
@@ -23,7 +24,7 @@ CLASS_ID = 1  # seagrass
 class DecodeParams:
     """The decoding steps in model pixels (no ground units here); `postprocess.decode_params` builds it."""
 
-    threshold: float = 0.5
+    threshold: float = 0.1
     min_area_px: float = 0.0  # polygons smaller than this many pixels are dropped
     fill_holes_px: float = 0.0  # interior holes smaller than this many pixels are filled
     simplify_px: float = 0.0  # Douglas-Peucker tolerance (0 keeps every pixel edge)
@@ -37,14 +38,12 @@ def threshold_mask(probability: np.ndarray, threshold: float) -> np.ndarray:
 
 
 def _slide(mask: np.ndarray, radius: int, take_max: bool) -> np.ndarray:
-    """Dilation (`take_max`) or erosion of a boolean mask with a square of side `2 * radius + 1`; outside = background."""
+    """Dilation (`take_max`) or erosion of a boolean mask with a `2 * radius + 1` square; outside is background."""
     for axis in (0, 1):
         pad = [(radius, radius) if a == axis else (0, 0) for a in (0, 1)]
         padded = np.pad(mask, pad, mode="constant", constant_values=False)
         size = mask.shape[axis]
-        windows = [
-            np.take(padded, np.arange(shift, shift + size), axis=axis) for shift in range(2 * radius + 1)
-        ]
+        windows = [np.take(padded, np.arange(shift, shift + size), axis=axis) for shift in range(2 * radius + 1)]
         mask = np.logical_or.reduce(windows) if take_max else np.logical_and.reduce(windows)
     return mask
 
@@ -57,7 +56,7 @@ def open_mask(mask: np.ndarray, radius: int) -> np.ndarray:
 
 
 def close_mask(mask: np.ndarray, radius: int) -> np.ndarray:
-    """Dilation then erosion: fills gaps and holes narrower than `2 * radius + 1` pixels (the chip edge is not eroded)."""
+    """Dilation then erosion: fills gaps and holes narrower than `2 * radius + 1` pixels (chip edges are not eroded)."""
     if radius <= 0:
         return mask
     padded = np.pad(mask > 0, radius, mode="edge")  # a region touching the chip edge keeps its edge
@@ -94,9 +93,7 @@ def _distance_to_line(points: np.ndarray, start: np.ndarray, end: np.ndarray) ->
     length = float(np.hypot(*direction))
     if length == 0.0:
         return np.hypot(*(points - start).T)
-    return (
-        np.abs(direction[0] * (points[:, 1] - start[1]) - direction[1] * (points[:, 0] - start[0])) / length
-    )
+    return np.abs(direction[0] * (points[:, 1] - start[1]) - direction[1] * (points[:, 0] - start[0])) / length
 
 
 def _simplify_path(points: np.ndarray, tolerance: float) -> np.ndarray:
@@ -128,9 +125,7 @@ def simplify_ring(ring: np.ndarray, tolerance: float) -> np.ndarray | None:
     vertices = ring[:-1]
     if len(vertices) <= 3:
         return ring
-    split = int(
-        np.argmax(np.hypot(*(vertices - vertices[0]).T))
-    )  # the farthest vertex splits the ring in two paths
+    split = int(np.argmax(np.hypot(*(vertices - vertices[0]).T)))  # the farthest vertex splits the ring in two paths
     first = _simplify_path(vertices[: split + 1], tolerance)
     second = _simplify_path(np.vstack([vertices[split:], vertices[:1]]), tolerance)
     simplified = np.vstack([first[:-1], second])
@@ -171,7 +166,5 @@ def decode_polygons(probability: Any, cfg: DecodeParams | None = None) -> list[d
         if exterior is None:
             continue
         kept = [exterior] + [hole for hole in holes if hole is not None]
-        polygons.append(
-            {"rings": kept, "confidence": polygon_confidence(probability, kept), "class_id": CLASS_ID}
-        )
+        polygons.append({"rings": kept, "confidence": polygon_confidence(probability, kept), "class_id": CLASS_ID})
     return polygons

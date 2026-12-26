@@ -1,8 +1,9 @@
 # `ss-hot`
 
 Python helper library for the HOT **seagrass semantic segmentation** model on fAIr: a UPerNet decoder on a
-ConvNeXt-Tiny v1 encoder (timm `convnext_tiny.fb_in22k_ft_in1k`). This library holds the model logic; a fAIr model
-pack (`fAIr-models/models/<pack>/`) stays a thin STAC / ZenML / Docker adapter. Experiments that are not part of the
+ConvNeXt V2-Tiny encoder (timm `convnextv2_tiny.fcmae_ft_in22k_in1k`). This library holds the model logic; the fAIr
+model [`seagrass_convnextv2_upernet`](https://github.com/hotosm/fAIr-models/tree/develop/models/seagrass_convnextv2_upernet)
+stays a thin STAC / ZenML / Docker adapter that installs this package pinned to a commit. Experiments that are not part of the
 model (a U-Net control, a tile-edge metric) live in the git-ignored `research/` folder.
 
 **Python:** >= 3.12. Research behind the choices: [`docs/research.md`](docs/research.md); progress:
@@ -13,13 +14,13 @@ zoom-22 datasets, and the pre- and postprocessing steps: [`data_prep/README.md`]
 
 ```text
 chip dir (OAM-<x>-<y>-<z>.tif, georeferenced RGB GeoTIFF, 256 px)
-  -> preprocess_chip()           a zoom-24 tile (the training resolution, ~0.92 cm per pixel) is used as it is: one
-                                 256 px window. A coarser tile (zoom 23 or 22) is upscaled once to 0.92 cm, then cut
-                                 into 256 px windows; zoom 21 and coarser are refused.
+  -> preprocess_chip()           a zoom-23 tile (the training resolution, ~1.84 cm per pixel) is used as it is: one
+                                 256 px window. A coarser tile (zoom 22 or 21) is upscaled once to 1.84 cm, then cut
+                                 into 256 px windows; zoom 20 and coarser are refused.
   -> onnxruntime session.run()   ONNX: normalise, UPerNet, sigmoid -> probability (N, 256, 256)
   -> stitch_windows()            back to one probability per tile
   -> decode_polygons()           threshold, opening / closing, trace, drop < 0.25 m2, fill holes < 0.25 m2, simplify
-  -> polygons_to_feature_collection()   EPSG:4326 polygons: confidence, class_id, class_name, area_m2, source
+  -> polygons_to_feature_collection()   EPSG:4326 polygons: class (1, seagrass), confidence, area_m2
 ```
 
 Postprocess sizes are in ground units (`min_area_m2`, `fill_holes_m2`, `simplify_m`, `open_m`, `close_m`) and are
@@ -27,7 +28,7 @@ turned into model pixels with `model_gsd_m`. Set `threshold` to the best-F1 valu
 validation chips.
 
 **Window:** the ONNX graph takes a fixed 256 x 256 input (UPerNet's pyramid pooling exports only for a static size).
-A chip at the training zoom is exactly one window. A coarser chip upscaled to the model resolution is larger (a zoom-22
+A chip at the training zoom is exactly one window. A coarser chip upscaled to the model resolution is larger (a zoom-21
 chip becomes 1039 px), so it is cut into 256 px windows (the last ones padded with a reflection), run as one batch, and
 the probabilities are stitched back into one map per chip before decoding.
 
@@ -61,11 +62,9 @@ uv sync --extra train --extra test     # development
 ## Training data
 
 The fAIr layout: georeferenced GeoTIFF chips `OAM-<x>-<y>-<z>.tif` and one `labels.geojson` of seagrass polygons
-per split. Chips are scaled to the model resolution as at serving time (a zoom-24 chip is not resampled), and one chip
-is one training sample. The prepared Timor-Leste dataset (`F:\HOTOSM\seagrass\data`, `docs/data.md`) is 256 px
-zoom-24 chips: train 13,736, validation 1,960, test 1,992, split spatially with a buffer. Its test split comes from the
-same four drone flights as training (other ground, same imagery), so test scores are not a measure of how the model
-does on new imagery; an outside test set (for example DTU SeagrassMapper) would need a download.
+per split. Chips are scaled to the model resolution as at serving time (a zoom-23 chip is not resampled), and one chip
+is one training sample. The released weights were trained on MASSIMAL only, rebuilt as RGB; their training data,
+scores and licences are in the fAIr model's README.
 
 The encoder is frozen by default (`freeze_encoder=True`): only the decoder trains, so fine-tuning on a new site keeps
 what the encoder knows. `unfreeze_from` (`stage0`..`stage3`) lets later ConvNeXt stages train too, and

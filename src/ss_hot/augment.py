@@ -61,16 +61,14 @@ def _zoom_in(
     resized = _resize(image, new_w, new_h)
     resized_mask = np.asarray(Image.fromarray(mask).resize((new_w, new_h), Image.Resampling.NEAREST))
     top, left = int(rng.integers(0, new_h - height + 1)), int(rng.integers(0, new_w - width + 1))
-    return resized[:, top : top + height, left : left + width], resized_mask[
-        top : top + height, left : left + width
-    ]
+    return resized[:, top : top + height, left : left + width], resized_mask[top : top + height, left : left + width]
 
 
 def match_histograms(image: np.ndarray, reference: np.ndarray) -> np.ndarray:
-    """Each channel of `image` mapped so that its value distribution equals the one of `reference` (both `(3, H, W)`)."""
+    """Each channel of `image` mapped so its value distribution equals the one of `reference` (both `(3, H, W)`)."""
     matched = np.empty_like(image, dtype=np.float32)
     for channel in range(image.shape[0]):
-        values, inverse, counts = np.unique(image[channel].ravel(), return_inverse=True, return_counts=True)
+        _, inverse, counts = np.unique(image[channel].ravel(), return_inverse=True, return_counts=True)
         ref_values, ref_counts = np.unique(reference[channel].ravel(), return_counts=True)
         quantiles = np.cumsum(counts) / counts.sum()
         ref_quantiles = np.cumsum(ref_counts) / ref_counts.sum()

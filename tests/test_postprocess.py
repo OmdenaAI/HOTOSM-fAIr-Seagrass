@@ -32,8 +32,8 @@ def _blob(value: float = 0.8) -> np.ndarray:
 
 def test_ground_sizes_become_model_pixels():
     cfg = decode_params(PostprocessParams(), MODEL_GSD_M)
-    assert cfg.min_area_px == pytest.approx(0.25 / 0.0092**2) and cfg.fill_holes_px == cfg.min_area_px
-    assert (cfg.open_px, cfg.close_px) == (3, 7) and cfg.simplify_px == pytest.approx(0.06 / 0.0092)
+    assert cfg.min_area_px == pytest.approx(0.25 / 0.0184**2) and cfg.fill_holes_px == cfg.min_area_px
+    assert (cfg.open_px, cfg.close_px) == (2, 3) and cfg.simplify_px == pytest.approx(0.06 / 0.0184)
     assert decode_params(PostprocessParams(threshold=0.3), 0.03).open_px == 1
 
 
@@ -45,14 +45,12 @@ def test_model_pixels_are_divided_by_the_scale_to_give_tile_pixels():
     assert chip["confidence"] == polygon["confidence"] and chip["rings"][0].max() == 40.0  # 80 / 2
 
 
-def test_features_are_epsg4326_polygons_with_confidence_class_area_and_source():
+def test_features_are_epsg4326_polygons_with_class_confidence_and_area():
     meta = _meta()
     polygons = polygons_to_chip_pixels(decode_polygons(_blob()), meta)
-    (feature,) = polygons_to_feature_collection(polygons, meta, source_name="OAM-1-2-3.tif")["features"]
+    (feature,) = polygons_to_feature_collection(polygons, meta)["features"]
     props = feature["properties"]
-    assert {k: props[k] for k in ("confidence", "class_id", "class_name", "source")} == {
-        "confidence": 0.8, "class_id": 1, "class_name": "seagrass", "source": "OAM-1-2-3.tif",
-    }  # fmt: skip
+    assert {k: props[k] for k in ("class", "confidence")} == {"class": 1, "confidence": 0.8}
     # 30 x 30 tile pixels of 1 Web-Mercator metre at latitude 17.7: about 900 * cos(17.7)^2 = 818 m2
     assert props["area_m2"] == pytest.approx(818, rel=0.02)
     ring = np.array(feature["geometry"]["coordinates"][0])
@@ -60,33 +58,31 @@ def test_features_are_epsg4326_polygons_with_confidence_class_area_and_source():
     assert (np.abs(ring[:, 0] - 8.98) < 0.01).all() and (np.abs(ring[:, 1] - 17.68) < 0.05).all()
 
 
-def test_holes_are_kept_clockwise_and_a_tile_without_crs_has_no_area():
+def test_holes_are_kept_clockwise_and_a_tile_without_crs_has_zero_area():
     probability = _blob()
     probability[40:60, 40:60] = 0.0
     meta = _meta()
-    (feature,) = polygons_to_feature_collection(
-        polygons_to_chip_pixels(decode_polygons(probability), meta), meta
-    )["features"]
+    (feature,) = polygons_to_feature_collection(polygons_to_chip_pixels(decode_polygons(probability), meta), meta)[
+        "features"
+    ]
     exterior, hole = feature["geometry"]["coordinates"]
     assert _signed_area(exterior) > 0 > _signed_area(hole)
     plain = _meta(crs=None)
-    (feature,) = polygons_to_feature_collection(
-        polygons_to_chip_pixels(decode_polygons(_blob()), plain), plain
-    )["features"]
-    assert "area_m2" not in feature["properties"]
+    (feature,) = polygons_to_feature_collection(polygons_to_chip_pixels(decode_polygons(_blob()), plain), plain)[
+        "features"
+    ]
+    assert feature["properties"]["area_m2"] == 0.0
 
 
 def test_postprocess_sizes_are_in_metres():
-    outputs = [("OAM-1-1-22.tif", _blob(), _meta())]  # 60 x 60 model pixels of 0.92 cm: 0.30 m2
+    outputs = [("OAM-1-1-22.tif", _blob(), _meta())]  # 60 x 60 model pixels of 1.84 cm: 1.22 m2
     assert len(postprocess_outputs(outputs, None)["features"]) == 1
-    assert postprocess_outputs(outputs, {"min_area_m2": 0.5})["features"] == []
+    assert postprocess_outputs(outputs, {"min_area_m2": 2.0})["features"] == []
     holed = _blob()
-    holed[40:60, 40:60] = 0.0  # 400 model pixels: 0.034 m2, under the 0.25 m2 default, so it is filled
+    holed[40:60, 40:60] = 0.0  # 400 model pixels: 0.135 m2, under the 0.25 m2 default, so it is filled
     (feature,) = postprocess_outputs([("t.tif", holed, _meta())], {"open_m": 0, "close_m": 0})["features"]
     assert len(feature["geometry"]["coordinates"]) == 1
-    (feature,) = postprocess_outputs([("t.tif", holed, _meta())], {"fill_holes_m2": 0, "close_m": 0})[
-        "features"
-    ]
+    (feature,) = postprocess_outputs([("t.tif", holed, _meta())], {"fill_holes_m2": 0, "close_m": 0})["features"]
     assert len(feature["geometry"]["coordinates"]) == 2
 
 

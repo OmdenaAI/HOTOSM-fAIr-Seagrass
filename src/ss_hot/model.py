@@ -1,14 +1,16 @@
-"""UPerNet on a ConvNeXt-Tiny encoder (needs the `train` extra; import explicitly, not from `ss_hot`).
+"""UPerNet on a ConvNeXt V2-Tiny encoder (needs torch and timm; the serving image does not import it).
 
-Encoder: timm `convnext_tiny.fb_in22k_ft_in1k` (ConvNeXt v1, ImageNet-22k pre-trained and fine-tuned on ImageNet-1k,
-Apache-2.0), used as a feature extractor of its four stages (strides 4, 8, 16, 32). Decoder: UPerNet (Xiao et al.,
-2018): a pyramid pooling module on the deepest stage, a top-down feature pyramid, and the fusion of all levels at
-stride 4. The model takes RGB in [0, 1] and returns one seagrass logit per pixel at the input size; the ImageNet
-normalisation happens inside, so training and serving cannot disagree about it.
+Encoder: timm `convnextv2_tiny.fcmae_ft_in22k_in1k` (ConvNeXt V2, FCMAE pre-trained, fine-tuned on ImageNet-22k then
+ImageNet-1k; the weights are CC-BY-NC-4.0), used as a feature extractor of its four stages (strides 4, 8, 16, 32).
+Decoder: UPerNet (Xiao et al., 2018): a pyramid pooling module on the deepest stage, a top-down feature pyramid, and
+the fusion of all levels at stride 4. The model takes RGB in [0, 1] and returns one seagrass logit per pixel at the
+input size; the ImageNet normalisation happens inside, so training and serving cannot disagree about it.
 
 The pooling scales are (1, 2, 4, 8) instead of the usual (1, 2, 3, 6): on a 256 px window the deepest stage is 8 x 8,
 and only scales that divide it export to ONNX as plain average pooling.
 """
+
+from typing import Any, cast
 
 import torch
 import torch.nn.functional as functional
@@ -16,7 +18,7 @@ from torch import nn
 
 from .params import IMAGE_MEAN, IMAGE_STD
 
-ENCODER_NAME = "convnext_tiny.fb_in22k_ft_in1k"
+ENCODER_NAME = "convnextv2_tiny.fcmae_ft_in22k_in1k"
 DECODER_CHANNELS = 256
 POOL_SCALES = (1, 2, 4, 8)
 
@@ -68,17 +70,16 @@ class UPerHead(nn.Module):
         self.out_channels = channels
 
     def forward(self, features: list[torch.Tensor]) -> torch.Tensor:
-        levels = [lateral(feature) for lateral, feature in zip(self.lateral, features[:-1])]
+        levels = [lateral(feature) for lateral, feature in zip(self.lateral, features[:-1], strict=True)]
         levels.append(self.ppm(features[-1]))
         for index in range(len(levels) - 1, 0, -1):  # top-down: add each coarser level to the finer one
             levels[index - 1] = levels[index - 1] + functional.interpolate(
                 levels[index], size=levels[index - 1].shape[-2:], mode="bilinear", align_corners=False
             )
-        outputs = [smooth(level) for smooth, level in zip(self.smooth, levels[:-1])] + [levels[-1]]
+        outputs = [smooth(level) for smooth, level in zip(self.smooth, levels[:-1], strict=True)] + [levels[-1]]
         size = outputs[0].shape[-2:]
         outputs = [outputs[0]] + [
-            functional.interpolate(level, size=size, mode="bilinear", align_corners=False)
-            for level in outputs[1:]
+            functional.interpolate(level, size=size, mode="bilinear", align_corners=False) for level in outputs[1:]
         ]
         return self.fuse(torch.cat(outputs, dim=1))
 
@@ -86,19 +87,22 @@ class UPerHead(nn.Module):
 class SeagrassUPerNet(nn.Module):
     """RGB in [0, 1], `(B, 3, H, W)` -> seagrass logits `(B, 1, H, W)`; `H` and `W` multiples of 32."""
 
-    def __init__(
-        self, *, pretrained: bool = False, drop_path_rate: float = 0.0, encoder_name: str = ENCODER_NAME
-    ):
+    mean: torch.Tensor
+    std: torch.Tensor
+    encoder: Any  # a timm features-only ConvNeXt V2
+
+    def __init__(self, *, pretrained: bool = False, drop_path_rate: float = 0.0, encoder_name: str = ENCODER_NAME):
         super().__init__()
         import timm
 
         self.register_buffer("mean", torch.tensor(IMAGE_MEAN).view(1, 3, 1, 1), persistent=False)
         self.register_buffer("std", torch.tensor(IMAGE_STD).view(1, 3, 1, 1), persistent=False)
-        self.encoder = timm.create_model(
+        encoder = cast(Any, timm.create_model(
             encoder_name, pretrained=pretrained, features_only=True, out_indices=(0, 1, 2, 3),
             drop_path_rate=drop_path_rate,
-        )  # fmt: skip
-        self.decoder = UPerHead(list(self.encoder.feature_info.channels()))
+        ))  # fmt: skip
+        self.encoder = encoder
+        self.decoder = UPerHead(list(encoder.feature_info.channels()))
         self.dropout = nn.Dropout2d(0.1)
         self.head = nn.Conv2d(self.decoder.out_channels, 1, kernel_size=1)
 

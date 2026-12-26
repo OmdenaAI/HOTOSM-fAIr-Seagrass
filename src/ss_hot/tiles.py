@@ -36,10 +36,10 @@ def chip_scale(name: str, width_px: int, model_gsd_m: float) -> float:
 
     A tile coarser than the model resolution is upscaled; one that would need more than `MAX_SCALE` raises.
 
-    >>> chip_scale("OAM-14246392-8787682-24.tif", 256, 0.0092)  # a training tile: used as it is
+    >>> chip_scale("OAM-7123196-4393841-23.tif", 256, 0.0184)  # a training tile: used as it is
     1.0
-    >>> round(chip_scale("OAM-3561598-2196920-22.tif", 256, 0.0092), 2)  # zoom 22, Timor-Leste: upscaled
-    4.01
+    >>> round(chip_scale("OAM-3561598-2196920-22.tif", 256, 0.0184), 2)  # zoom 22, Timor-Leste: upscaled
+    2.01
     """
     scale = tile_gsd_m(name, width_px) / model_gsd_m
     if abs(scale - 1.0) <= SCALE_TOLERANCE:

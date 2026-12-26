@@ -1,6 +1,6 @@
 """Postprocess: the model output (seagrass probability per chip) -> polygons -> GeoJSON FeatureCollection.
 
-`postprocess_outputs` is the ready-to-use step a pack's `postprocess` calls on what `predict_session` returned: it decodes
+`postprocess_outputs` is the step the pipeline's `postprocess` calls on what `predict_session` returned: it decodes
 each probability (stage 3, `PostprocessParams` keys, sizes in metres turned into model pixels with `model_gsd_m`) and
 georeferences the polygons (stage 4). Inference itself (`serve.py`) does neither.
 """
@@ -16,7 +16,6 @@ from .georef import polygons_to_chip_pixels, ring_to_epsg4326
 from .params import PostprocessParams, parse_postprocess_params, parse_preprocess_params
 from .preprocess import PreprocessMeta
 
-CLASS_NAMES = {1: "seagrass"}
 _GEOD = Geod(ellps="WGS84")
 
 
@@ -38,8 +37,8 @@ def orient_rings(rings: list[list[list[float]]]) -> list[list[list[float]]]:
 def geodesic_area_m2(rings: list[list[list[float]]]) -> float:
     """Area on the WGS84 ellipsoid of an EPSG:4326 polygon (exterior minus holes), in square metres."""
     exterior, *holes = rings
-    return abs(_GEOD.polygon_area_perimeter(*zip(*exterior))[0]) - sum(
-        abs(_GEOD.polygon_area_perimeter(*zip(*hole))[0]) for hole in holes
+    return abs(_GEOD.polygon_area_perimeter(*zip(*exterior, strict=True))[0]) - sum(
+        abs(_GEOD.polygon_area_perimeter(*zip(*hole, strict=True))[0]) for hole in holes
     )
 
 
@@ -52,31 +51,21 @@ def decode_params(cfg: PostprocessParams, model_gsd_m: float) -> DecodeParams:
     )  # fmt: skip
 
 
-def polygons_to_feature_collection(
-    polygons: list[dict[str, Any]],
-    meta: PreprocessMeta,
-    *,
-    source_name: str | None = None,
-) -> dict[str, Any]:
+def polygons_to_feature_collection(polygons: list[dict[str, Any]], meta: PreprocessMeta) -> dict[str, Any]:
     """`polygons` are in source-chip pixels; output is EPSG:4326 polygons with their holes.
 
-    A chip with a CRS gets `area_m2` (geodesic) on every feature; a chip without one stays in chip pixels.
+    Each feature carries the variables the STAC item declares: `class` (1, seagrass), `confidence` (mean probability)
+    and `area_m2` (geodesic; 0 for a chip without a CRS, whose polygons stay in chip pixels).
     """
     features: list[dict[str, Any]] = []
     for polygon in polygons:
         rings = orient_rings([ring_to_epsg4326(ring, meta.transform, meta.crs) for ring in polygon["rings"]])
         props: dict[str, Any] = {
+            "class": int(polygon["class_id"]),
             "confidence": round(float(polygon["confidence"]), 4),
-            "class_id": int(polygon["class_id"]),
-            "class_name": CLASS_NAMES.get(int(polygon["class_id"]), "seagrass"),
+            "area_m2": round(geodesic_area_m2(rings), 3) if meta.crs is not None else 0.0,
         }
-        if meta.crs is not None:
-            props["area_m2"] = round(geodesic_area_m2(rings), 3)
-        if source_name:
-            props["source"] = source_name
-        features.append(
-            {"type": "Feature", "properties": props, "geometry": {"type": "Polygon", "coordinates": rings}}
-        )
+        features.append({"type": "Feature", "properties": props, "geometry": {"type": "Polygon", "coordinates": rings}})
     return {"type": "FeatureCollection", "features": features}
 
 
@@ -86,9 +75,7 @@ def postprocess_outputs(
     """`predict_session` output -> one EPSG:4326 FeatureCollection with the features of every tile."""
     cfg = decode_params(parse_postprocess_params(params), parse_preprocess_params(params).model_gsd_m)
     features: list[dict[str, Any]] = []
-    for path, probability, meta in outputs:
+    for _path, probability, meta in outputs:
         polygons = polygons_to_chip_pixels(decode_polygons(probability, cfg), meta)
-        features.extend(
-            polygons_to_feature_collection(polygons, meta, source_name=Path(path).name)["features"]
-        )
+        features.extend(polygons_to_feature_collection(polygons, meta)["features"])
     return {"type": "FeatureCollection", "features": features}

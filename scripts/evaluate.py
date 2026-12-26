@@ -27,9 +27,7 @@ def main() -> None:
     parser.add_argument("--params", default="{}", help="JSON of PreprocessParams keys")
     parser.add_argument("--out", type=Path, help="write the metrics as JSON")
     args = parser.parse_args()
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stdout
-    )
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stdout)
     session = ort.InferenceSession(str(args.onnx), providers=["CPUExecutionProvider"])
     results = score_session(
         session, images_dir=args.images, labels=args.labels, params=json.loads(args.params),

@@ -83,7 +83,7 @@ def score_chips(
     for path in paths:
         image, mask = scale_pair(path, source, pre)
         totals += pixel_counts(predict_chip_probability(image, predict), mask, thresholds)
-    results = {float(t): metrics_from_counts(*row.tolist()) for t, row in zip(thresholds, totals)}
+    results = {float(t): metrics_from_counts(*row.tolist()) for t, row in zip(thresholds, totals, strict=True)}
     for threshold, metrics in results.items():
         log.info(
             "evaluation on %d chips, threshold %.2f: precision=%.3f recall=%.3f f1=%.3f iou=%.3f in %.0fs",
@@ -138,9 +138,7 @@ def score_model(
     )
 
 
-def best_threshold(
-    results: dict[float, dict[str, float]], metric: str = "f1"
-) -> tuple[float, dict[str, float]]:
+def best_threshold(results: dict[float, dict[str, float]], metric: str = "f1") -> tuple[float, dict[str, float]]:
     """The threshold with the highest `metric` in a sweep, and its metrics."""
     threshold = max(results, key=lambda key: results[key][metric])
     return threshold, results[threshold]

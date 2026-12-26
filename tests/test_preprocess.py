@@ -15,14 +15,14 @@ from ss_hot.tiles import chip_scale, tile_gsd_m
 
 
 def test_a_training_tile_is_used_as_it_is_and_a_coarser_one_is_upscaled():
-    assert tile_gsd_m(CHIP_NAME, 256) == pytest.approx(0.00923, abs=1e-5)
+    assert tile_gsd_m(CHIP_NAME, 256) == pytest.approx(0.01845, abs=1e-5)
     assert chip_scale(CHIP_NAME, 256, MODEL_GSD_M) == 1.0
     assert chip_scale(COARSE_NAME, 256, MODEL_GSD_M) == pytest.approx(4.057, abs=1e-3)
 
 
 def test_too_coarse_a_zoom_is_refused():
     with pytest.raises(ValueError, match="too coarse"):
-        chip_scale("OAM-1048576-1048576-21.tif", 256, MODEL_GSD_M)  # zoom 21 needs x 8.1
+        chip_scale("OAM-524288-524288-20.tif", 256, MODEL_GSD_M)  # zoom 20 needs x 8.1
 
 
 def test_scaling_keeps_range_layout_and_rounds_the_size():
@@ -39,9 +39,7 @@ def test_windows_cover_the_tile_and_stitching_returns_the_original_pixels():
     image = np.random.default_rng(1).random((3, 300, 530), dtype=np.float32)
     windows, rows, cols = to_windows(image, WINDOW_PX)
     assert windows.shape == (6, 3, WINDOW_PX, WINDOW_PX) and (rows, cols) == (2, 3)
-    assert np.array_equal(
-        windows[1, :, :256, :256], image[:, :256, 256:512]
-    )  # second window of the first row
+    assert np.array_equal(windows[1, :, :256, :256], image[:, :256, 256:512])  # second window of the first row
     rgb = (image.transpose(1, 2, 0) * 255).astype(np.uint8)
     windows, meta = preprocess_rgb(rgb, 1.0)
     assert (meta.rows, meta.cols, meta.resized_height, meta.resized_width) == (2, 3, 300, 530)

@@ -81,13 +81,11 @@ def window_grid(height: int, width: int, window: int = WINDOW_PX) -> tuple[int, 
 
 
 def to_windows(image: np.ndarray, window: int = WINDOW_PX) -> tuple[np.ndarray, int, int]:
-    """`(3, H, W)` -> `(rows * cols, 3, window, window)`: padded at the bottom and right with a reflection of the image."""
+    """`(3, H, W)` -> `(rows * cols, 3, window, window)`, padded bottom and right with a reflection of the image."""
     _, h, w = image.shape
     rows, cols = window_grid(h, w, window)
     padded = np.pad(image, ((0, 0), (0, rows * window - h), (0, cols * window - w)), mode="symmetric")
-    windows = (
-        padded.reshape(3, rows, window, cols, window).transpose(1, 3, 0, 2, 4).reshape(-1, 3, window, window)
-    )
+    windows = padded.reshape(3, rows, window, cols, window).transpose(1, 3, 0, 2, 4).reshape(-1, 3, window, window)
     return np.ascontiguousarray(windows, dtype=np.float32), rows, cols
 
 
@@ -118,9 +116,7 @@ def preprocess_rgb(
     return windows, meta
 
 
-def preprocess_chip(
-    image_path: str | Path, cfg: PreprocessParams | None = None
-) -> tuple[np.ndarray, PreprocessMeta]:
+def preprocess_chip(image_path: str | Path, cfg: PreprocessParams | None = None) -> tuple[np.ndarray, PreprocessMeta]:
     """Read a tile named `OAM-<x>-<y>-<z>.<ext>`, derive the scale from its zoom, preprocess it."""
     cfg = cfg or PreprocessParams()
     rgb, transform, crs = read_chip(image_path)
