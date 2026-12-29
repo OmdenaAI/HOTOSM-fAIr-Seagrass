@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ss-hot"
-version = "0.2.0"
+version = "0.2.1"
 description = "Reusable seagrass semantic segmentation helpers (UPerNet on a ConvNeXt V2-Tiny encoder) for HOT fAIr model onboarding."
 readme = "README.md"
 license = "MIT"

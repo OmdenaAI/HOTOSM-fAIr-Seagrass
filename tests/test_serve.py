@@ -22,8 +22,9 @@ def test_a_training_tile_is_one_window_and_a_coarse_one_is_upscaled(write_chip, 
     for _, probability, meta in outputs:
         assert probability.shape == (meta.resized_height, meta.resized_width)
     assert {shape[1:] for shape in session.shapes} == {(3, WINDOW_PX, WINDOW_PX)}
-    # z24: 256 px, 1 window; z22: 1039 px, 5 x 5 = 25 windows, sent WINDOW_BATCH (4) at a time
-    assert sorted(shape[0] for shape in session.shapes) == sorted([1] + [4] * 6 + [1])
+    # the training tile: 256 px, 1 window; the coarse tile: x 4.057 rounded to 4, so 1024 px and 4 x 4 = 16 windows
+    # (1039 px and 25 windows unrounded), sent WINDOW_BATCH (4) at a time
+    assert sorted(shape[0] for shape in session.shapes) == sorted([1] + [4] * 4)
 
 
 class EchoSession(FakeSession):

@@ -17,7 +17,15 @@ from ss_hot.tiles import chip_scale, tile_gsd_m
 def test_a_training_tile_is_used_as_it_is_and_a_coarser_one_is_upscaled():
     assert tile_gsd_m(CHIP_NAME, 256) == pytest.approx(0.01845, abs=1e-5)
     assert chip_scale(CHIP_NAME, 256, MODEL_GSD_M) == 1.0
-    assert chip_scale(COARSE_NAME, 256, MODEL_GSD_M) == pytest.approx(4.057, abs=1e-3)
+    assert chip_scale(COARSE_NAME, 256, MODEL_GSD_M) == 4.0  # x 4.057, rounded to a whole number
+
+
+def test_a_scale_near_a_whole_number_is_rounded_so_the_windows_tile_exactly():
+    zoom22_timor = "OAM-3561598-2196920-22.tif"  # x 2.006: 514 px and 9 windows unrounded
+    assert chip_scale(zoom22_timor, 256, MODEL_GSD_M) == 2.0
+    assert scale_rgb(np.zeros((256, 256, 3), dtype=np.uint8), 2.0).shape == (3, 512, 512)  # 4 windows
+    zoom22_norway = "OAM-2215175-1240981-22.tif"  # x 1.04 at 59 degrees north: no whole number within 2%
+    assert chip_scale(zoom22_norway, 256, MODEL_GSD_M) == pytest.approx(tile_gsd_m(zoom22_norway, 256) / MODEL_GSD_M)
 
 
 def test_too_coarse_a_zoom_is_refused():

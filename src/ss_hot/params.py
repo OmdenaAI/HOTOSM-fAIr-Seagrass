@@ -16,8 +16,8 @@ IMAGE_STD = (0.229, 0.224, 0.225)
 # Ground size of one model-input pixel: the training tiles' own resolution (256 px zoom-23 tiles at the latitude of
 # Timor-Leste, about 1.84 cm). Training and serving use it, so the model always sees seagrass at one scale.
 MODEL_GSD_M = 0.0184
-# A tile whose resolution is within this fraction of `model_gsd_m` is used as it is (no resampling); the zoom-23
-# training tiles are within 0.4%.
+# A scale within this fraction of a whole number is rounded to it: a tile within 2% of `model_gsd_m` is used as it is
+# (the zoom-23 training tiles are within 0.4%), and zoom 22 and 21 are upscaled by exactly 2 and 4 near the equator.
 SCALE_TOLERANCE = 0.02
 # A tile that would need more upscaling than this is refused: zoom 22 (x 2.0 near the equator) and zoom 21 (x 4.0)
 # are accepted, zoom 20 (x 8.0) is not. The training `lowres_max` covers up to this factor.
