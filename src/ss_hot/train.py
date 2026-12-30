@@ -148,11 +148,19 @@ def _hms(seconds: float) -> str:
     return f"{seconds // 3600:d}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
 
 
+def _use_bf16() -> bool:
+    """bfloat16 only where the GPU computes it natively: compute capability 8.0 or higher (Ampere and newer).
+
+    `torch.cuda.is_bf16_supported()` is also true on older GPUs that only emulate it, such as the T4 (7.5), whose cuDNN
+    has no bfloat16 convolution ("unable to find an engine"); those train in float16 with the gradient scaler.
+    """
+    return torch.cuda.is_available() and torch.cuda.get_device_capability() >= (8, 0)
+
+
 def _autocast(device: str, enabled: bool):
     if not (enabled and device.startswith("cuda")):
         return torch.autocast("cpu", enabled=False)
-    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-    return torch.autocast("cuda", dtype=dtype)
+    return torch.autocast("cuda", dtype=torch.bfloat16 if _use_bf16() else torch.float16)
 
 
 def _train_epoch(
@@ -264,7 +272,7 @@ def train(
     optimizer = torch.optim.AdamW(optimizer_groups(model, cfg), lr=cfg.learning_rate)
     steps_per_epoch = math.ceil(max(1, round(len(train_ds) * cfg.epoch_fraction)) / cfg.batch_size)
     scheduler = lr_schedule(optimizer, cfg.epochs * steps_per_epoch, cfg.warmup_steps, cfg.scheduler == "cosine")
-    use_scaler = cfg.amp and device.startswith("cuda") and not torch.cuda.is_bf16_supported()
+    use_scaler = cfg.amp and device.startswith("cuda") and not _use_bf16()
     scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
     trainable = sum(param.numel() for param in model.parameters() if param.requires_grad)
     log.info(

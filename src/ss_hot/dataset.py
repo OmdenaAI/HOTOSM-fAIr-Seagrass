@@ -11,6 +11,7 @@ pretraining sets (MASSIMAL, `data_prep/prepare_massimal.py`) use it.
 """
 
 import json
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,27 +46,112 @@ def list_chip_paths(root: str | Path, names: Sequence[str] | None = None) -> lis
     return paths
 
 
+def _tile_xy(name: str) -> tuple[int, int, int]:
+    match = OAM_TILE_RE.match(name)
+    if match is None:
+        raise ValueError(f"chip name {name!r} does not match OAM-<x>-<y>-<z>.<ext>")
+    return int(match.group(1)), int(match.group(2)), int(match.group(3))
+
+
+def label_object_tiles(labels_geojson: str | Path, zoom: int) -> list[set[tuple[int, int]]]:
+    """The zoom-`zoom` OAM tiles each labelled object touches.
+
+    An object is one OSM feature: pieces sharing `osm_type` and `osm_id` (labels cut per tile keep them) are one
+    object; a feature without an OSM id is its own object. Pieces marked `"label": "ignore"` or background are left out.
+    """
+    collection = json.loads(Path(labels_geojson).read_text(encoding="utf-8"))
+    crs = (collection.get("crs") or {}).get("properties", {}).get("name") or "EPSG:4326"
+    to_lonlat = (
+        None
+        if crs in ("EPSG:4326", "urn:ogc:def:crs:OGC:1.3:CRS84")
+        else Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
+    )
+    n = 2**zoom
+    objects: dict[Any, set[tuple[int, int]]] = {}
+    for index, feature in enumerate(collection.get("features") or []):
+        geometry = (feature or {}).get("geometry") or {}
+        properties = (feature or {}).get("properties") or {}
+        if properties.get("label") in (*BACKGROUND_LABELS, IGNORE_LABEL):
+            continue
+        parts = {"Polygon": [geometry.get("coordinates")], "MultiPolygon": geometry.get("coordinates")}.get(
+            geometry.get("type"), []
+        )
+        key = (properties.get("osm_type"), properties["osm_id"]) if properties.get("osm_id") is not None else index
+        tiles = objects.setdefault(key, set())
+        for rings in parts or []:
+            if not rings:
+                continue
+            exterior = np.asarray(rings[0], dtype=float)[:, :2]
+            lon, lat = to_lonlat.transform(exterior[:, 0], exterior[:, 1]) if to_lonlat else exterior.T
+            lat = np.clip(lat, -85.0511287798, 85.0511287798)  # the Web Mercator limit
+            fx = (np.asarray(lon) + 180) / 360 * n
+            fy = (1 - np.arcsinh(np.tan(np.radians(lat))) / math.pi) / 2 * n
+            x0, y0 = int(np.floor(fx.min())), int(np.floor(fy.min()))
+            width, height = int(np.floor(fx.max())) - x0 + 1, int(np.floor(fy.max())) - y0 + 1
+            ring = np.column_stack([fx - x0, fy - y0]).tolist()
+            touched = rasterize(
+                [({"type": "Polygon", "coordinates": [ring]}, 1)], out_shape=(height, width), all_touched=True
+            )
+            tiles.update((x0 + int(c), y0 + int(r)) for r, c in zip(*np.nonzero(touched), strict=True))
+    return [tiles for tiles in objects.values() if tiles]
+
+
 def spatial_split(
-    chip_names: Sequence[str], val_ratio: float, seed: int, *, block_size: int = 4
+    chip_names: Sequence[str],
+    val_ratio: float,
+    seed: int,
+    *,
+    block_size: int = 4,
+    labels: str | Path | None = None,
+    gap: int = 0,
 ) -> tuple[list[str], list[str]]:
     """Block-spatial split on OAM tile coordinates: whole `(x // K, y // K)` blocks go to one side.
 
-    Neighbouring chips share meadows cut at chip borders, so a random chip split leaks. Returns sorted
+    Neighbouring chips share meadows cut at chip borders, so a random chip split leaks. With `labels`, the split is
+    object-aware: blocks that share a labelled object (`label_object_tiles`) form one group, and whole groups go to one
+    side, so no meadow is cut between train and validation; a group holding more than half the chips stays in train.
+    With `gap`, train chips within `gap` tiles of a validation chip are left out of both sides. Returns sorted
     `(train, validation)` name lists; every name must be `OAM-x-y-z.ext`.
     """
     blocks: dict[tuple[int, int], list[str]] = {}
+    coords: dict[str, tuple[int, int]] = {}
     for name in chip_names:
-        match = OAM_TILE_RE.match(name)
-        if match is None:
-            raise ValueError(f"chip name {name!r} does not match OAM-<x>-<y>-<z>.<ext>")
-        blocks.setdefault((int(match.group(1)) // block_size, int(match.group(2)) // block_size), []).append(name)
-    order = sorted(blocks)
+        x, y, _ = _tile_xy(name)
+        coords[name] = (x, y)
+        blocks.setdefault((x // block_size, y // block_size), []).append(name)
+    parent = {key: key for key in blocks}
+
+    def find(key):
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    if labels is not None and chip_names:
+        zoom = _tile_xy(chip_names[0])[2]
+        for tiles in label_object_tiles(labels, zoom):
+            touched = sorted({(x // block_size, y // block_size) for x, y in tiles} & blocks.keys())
+            for key in touched[1:]:
+                parent[find(key)] = find(touched[0])
+    groups: dict[tuple[int, int], list[str]] = {}
+    for key, names in blocks.items():
+        groups.setdefault(find(key), []).extend(names)
+    order = sorted(groups)
     np.random.default_rng(seed).shuffle(order)
     target = max(1, int(len(chip_names) * val_ratio)) if chip_names else 0
     train: list[str] = []
     val: list[str] = []
     for key in order:
-        (val if len(val) < target else train).extend(blocks[key])
+        group = groups[key]
+        (val if len(val) < target and len(group) <= len(chip_names) / 2 else train).extend(group)
+    if gap > 0 and val:
+        near = {
+            (x + dx, y + dy)
+            for x, y in (coords[name] for name in val)
+            for dx in range(-gap, gap + 1)
+            for dy in range(-gap, gap + 1)
+        }
+        train = [name for name in train if coords[name] not in near]
     return sorted(train), sorted(val)
 
 

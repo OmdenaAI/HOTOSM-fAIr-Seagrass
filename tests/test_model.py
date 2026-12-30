@@ -107,3 +107,18 @@ def test_a_short_training_run_finishes_and_reports_every_epoch(fair_dataset):
     assert [epoch for epoch, _ in seen] == [1, 2]
     assert {"train_loss", "val_loss", "val_iou", "val_f1"} <= set(seen[0][1])
     assert len(result.history["train_loss"]) == 2 and not result.model.training
+
+
+@pytest.mark.parametrize(
+    ("gpu", "capability", "bf16"),
+    [("T4", (7, 5), False), ("V100", (7, 0), False), ("A100", (8, 0), True), ("L4", (8, 9), True)],
+)
+def test_bfloat16_only_on_gpus_that_compute_it_natively(monkeypatch, gpu, capability, bf16):
+    import torch
+
+    from ss_hot import train
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda *args: capability)
+    monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda *args, **kwargs: True)  # true on a T4 too (emulated)
+    assert train._use_bf16() is bf16, gpu  # a T4 in bfloat16 fails in cuDNN: "unable to find an engine"
