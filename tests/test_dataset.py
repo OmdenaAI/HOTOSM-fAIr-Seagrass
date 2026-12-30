@@ -142,3 +142,46 @@ def test_the_gap_leaves_no_train_chip_next_to_validation():
     assert val and train
     assert all(max(abs(x - a), abs(y - b)) > 1 for x, y in map(xy, train) for a, b in val_xy)
     assert len(train) + len(val) < len(GRID)  # the gap chips are in neither side
+
+
+def test_a_large_group_does_not_swell_validation(tmp_path):
+    # one meadow joins 10 of the 16 blocks: sending it to validation would make validation 62% of the chips
+    pieces = [
+        ((X + 4 * bx, Y + 4 * by, 22), {"osm_type": "ways_poly", "osm_id": 1})
+        for bx in range(4)
+        for by in range(3)
+        if bx * 3 + by < 10
+    ]
+    labels = _labels(tmp_path, pieces)
+    for seed in range(30):
+        train, val = spatial_split(GRID, 0.2, seed, labels=labels)
+        assert len(val) <= 1.5 * int(len(GRID) * 0.2) + 1, seed  # within VAL_OVERSHOOT of the share
+        assert all(
+            f"OAM-{X + 4 * bx}-{Y + 4 * by}-22.tif" in train for bx in range(4) for by in range(3) if bx * 3 + by < 10
+        )
+
+
+def test_plain_blocks_keep_the_old_rule():
+    names = [f"OAM-{X + x}-{Y + y}-22.tif" for x in range(8) for y in range(4)]  # two 4 x 4 blocks
+    train, val = spatial_split(names, 0.2, 1, block_size=4)
+    assert len(train) == len(val) == 16  # one block each, though 16 is twice the 20% share
+
+
+def test_a_sliver_piece_still_joins_its_tile(tmp_path):
+    n = 2**22
+    lon = lambda col: col / n * 360 - 180  # a zero-width sliver in tile (X + 3, Y + 4), next to a normal piece
+    lat = lambda row: math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * row / n))))
+    sliver = [
+        [lon(X + 3.5), lat(Y + 4.2)],
+        [lon(X + 3.5), lat(Y + 4.8)],
+        [lon(X + 3.5), lat(Y + 4.5)],
+        [lon(X + 3.5), lat(Y + 4.2)],
+    ]
+    features = [
+        {"type": "Feature", "properties": {"osm_type": "ways_poly", "osm_id": 9}, "geometry": {"type": "Polygon", "coordinates": [sliver]}},
+        {"type": "Feature", "properties": {"osm_type": "ways_poly", "osm_id": 9},
+         "geometry": {"type": "Polygon", "coordinates": [_tile_box(X + 4, Y + 4, 22)]}},
+    ]  # fmt: skip
+    path = tmp_path / "labels.geojson"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    assert label_object_tiles(path, 22) == [{(X + 3, Y + 4), (X + 4, Y + 4)}]

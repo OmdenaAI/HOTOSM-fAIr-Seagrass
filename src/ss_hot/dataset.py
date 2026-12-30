@@ -46,6 +46,9 @@ def list_chip_paths(root: str | Path, names: Sequence[str] | None = None) -> lis
     return paths
 
 
+VAL_OVERSHOOT = 1.5  # validation may hold at most this times `val_ratio` of the chips
+
+
 def _tile_xy(name: str) -> tuple[int, int, int]:
     match = OAM_TILE_RE.match(name)
     if match is None:
@@ -93,6 +96,9 @@ def label_object_tiles(labels_geojson: str | Path, zoom: int) -> list[set[tuple[
                 [({"type": "Polygon", "coordinates": [ring]}, 1)], out_shape=(height, width), all_touched=True
             )
             tiles.update((x0 + int(c), y0 + int(r)) for r, c in zip(*np.nonzero(touched), strict=True))
+            tiles.add(
+                (int(np.floor(fx.mean())), int(np.floor(fy.mean())))
+            )  # a sliver too thin to rasterise still counts
     return [tiles for tiles in objects.values() if tiles]
 
 
@@ -109,7 +115,9 @@ def spatial_split(
 
     Neighbouring chips share meadows cut at chip borders, so a random chip split leaks. With `labels`, the split is
     object-aware: blocks that share a labelled object (`label_object_tiles`) form one group, and whole groups go to one
-    side, so no meadow is cut between train and validation; a group holding more than half the chips stays in train.
+    side, so no meadow is cut between train and validation. A group goes to validation only while validation stays
+    within `VAL_OVERSHOOT` times its share; larger groups stay in train (validation can then come out empty, and the
+    caller falls back to the plain blocks).
     With `gap`, train chips within `gap` tiles of a validation chip are left out of both sides. Returns sorted
     `(train, validation)` name lists; every name must be `OAM-x-y-z.ext`.
     """
@@ -141,9 +149,11 @@ def spatial_split(
     target = max(1, int(len(chip_names) * val_ratio)) if chip_names else 0
     train: list[str] = []
     val: list[str] = []
+    # a large group of joined blocks must not swell validation far past its share; plain blocks keep the old rule
+    cap = max(target, math.ceil(target * VAL_OVERSHOOT)) if labels is not None else len(chip_names)
     for key in order:
         group = groups[key]
-        (val if len(val) < target and len(group) <= len(chip_names) / 2 else train).extend(group)
+        (val if len(val) < target and len(val) + len(group) <= cap else train).extend(group)
     if gap > 0 and val:
         near = {
             (x + dx, y + dy)
