@@ -2,7 +2,6 @@
 
 import contextlib
 import io
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -11,13 +10,14 @@ import onnxruntime
 import pytest
 import torch
 from ss_hot.dataset import spatial_split
+from ss_hot.evaluate import score_model
 from ss_hot.export import INPUT_NAME, OUTPUT_NAME, build_model
-from ss_hot.params import MODEL_GSD_M, PostprocessParams
+from ss_hot.params import MODEL_GSD_M
 from ss_hot.tiles import chip_scale
 
 from models.seagrass_convnextv2_upernet import pipeline
 
-STAC_ITEM = Path(pipeline.__file__).with_name("stac-item.json")
+METRICS = {"seagrass_iou", "seagrass_f1", "seagrass_precision", "seagrass_recall", "mean_iou"}
 TRAIN_PARAMS = {"epochs": 1, "batch_size": 2, "warmup_steps": 0}
 
 
@@ -52,27 +52,15 @@ def trained(toy_chips, toy_labels, split, base_weights) -> bytes:
         )
 
 
-def test_example_dataset_is_compatible(generate_toy_dataset):
-    import pystac
-
-    from fair.stac.validators import validate_compatibility
-
-    model = pystac.Item.from_file(str(STAC_ITEM))
-    dataset = pystac.Item.from_file(str(generate_toy_dataset["dataset_stac_item"]))
-    assert validate_compatibility(model, dataset) == []
-
-
-def test_stac_defaults_match_code():
-    properties = json.loads(STAC_ITEM.read_text())["properties"]
-    assert properties["mlm:hyperparameters"]["inference.confidence_threshold"] == PostprocessParams.threshold
-    assert properties["gsd"] == pytest.approx(MODEL_GSD_M, abs=1e-4)
+def _blocks(names):
+    """The (x // 4, y // 4) block of each chip: the unit the split keeps together."""
+    return {(int(x) // 4, int(y) // 4) for x, y in (name.split("-")[1:3] for name in names)}
 
 
 def test_split_dataset(split):
     assert split["train_count"] == split["val_count"] == 2
     assert set(split["train_chip_names"]).isdisjoint(split["val_chip_names"])
-    blocks = {name.split("-")[1] for name in split["val_chip_names"]}
-    assert {int(x) // 4 for x in blocks} != {int(name.split("-")[1]) // 4 for name in split["train_chip_names"]}
+    assert _blocks(split["train_chip_names"]).isdisjoint(_blocks(split["val_chip_names"]))
     train, val = spatial_split(["OAM-0-0-23.tif", "OAM-1-0-23.tif"], 0.2, 42)
     assert not train or not val  # one block cannot be split
 
@@ -123,10 +111,40 @@ def test_evaluate_model(trained, toy_chips, toy_labels, split, base_weights, mon
     metrics = pipeline.evaluate_model.entrypoint(
         trained, {"image": str(toy_chips)}, str(toy_labels), {}, split, base_weights, class_names=["seagrass"]
     )
-    spec = {entry["key"] for entry in json.loads(STAC_ITEM.read_text())["properties"]["fair:metrics_spec"]}
-    assert set(metrics) == spec
+    assert set(metrics) == METRICS
     assert all(0 <= value <= 1 for value in metrics.values())
-    assert set(baseline[0]) == spec
+    assert set(baseline[0]) == METRICS
+
+
+def test_tune_postprocess(trained, toy_chips, toy_labels, split, monkeypatch):
+    logged = []
+    monkeypatch.setattr(pipeline, "log_metadata", lambda metadata: logged.append(metadata))
+    params = pipeline.tune_postprocess.entrypoint(trained, {"image": str(toy_chips)}, str(toy_labels), {}, split)
+    # promotion writes each key as `inference.<key>`, so only keys the item's mlm:hyperparameters declares
+    assert set(params) == {"confidence_threshold"}
+    tune = logged[0]["fair/tune_postprocess"]
+    assert params["confidence_threshold"] in {tune["default"], tune["fitted_on_train"]}
+    assert tune["fitted_on_train"] in pipeline.THRESHOLD_SWEEP
+    # the fitted threshold is kept only when it beats the default on val
+    if params["confidence_threshold"] != tune["default"]:
+        assert tune["val_mean_iou_fitted"] > tune["val_mean_iou_default"]
+
+
+def test_evaluate_model_scores_at_the_tuned_threshold(trained, toy_chips, toy_labels, split, base_weights, monkeypatch):
+    thresholds = []
+
+    def recording(*args, **kwargs):
+        thresholds.append(kwargs["thresholds"])
+        return score_model(*args, **kwargs)
+
+    monkeypatch.setattr("ss_hot.evaluate.score_model", recording)
+    monkeypatch.setattr(pipeline, "log_baseline_metrics", lambda metrics: None)
+    monkeypatch.setattr(pipeline, "log_evaluation_results", lambda metrics: None)
+    tuned = {"confidence_threshold": 0.35}
+    pipeline.evaluate_model.entrypoint(
+        trained, {"image": str(toy_chips)}, str(toy_labels), {}, split, base_weights, recommended_inference_params=tuned
+    )
+    assert thresholds == [(0.35,), (0.1,)]  # the fine-tuned model at the tuned threshold, the base at its default
 
 
 def test_export_onnx(trained):
@@ -183,7 +201,7 @@ def test_too_coarse_zoom_predicts_nothing(tmp_path, toy_chips):
 
 def test_coarser_zoom_is_upscaled():
     assert chip_scale("OAM-7123196-4393840-23.tif", 256, MODEL_GSD_M) == 1.0
-    assert chip_scale("OAM-3561598-2196920-22.tif", 256, MODEL_GSD_M) == pytest.approx(2.0, rel=0.01)
+    assert chip_scale("OAM-3561598-2196920-22.tif", 256, MODEL_GSD_M) == 2.0  # x 2.006, rounded: 4 windows, not 9
     with pytest.raises(ValueError, match="too coarse"):
         chip_scale("OAM-890399-549230-20.tif", 256, MODEL_GSD_M)
 

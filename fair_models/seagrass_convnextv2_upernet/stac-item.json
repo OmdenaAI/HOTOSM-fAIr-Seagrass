@@ -12,18 +12,60 @@
   ],
   "id": "seagrass-convnextv2-upernet",
   "geometry": {
-    "type": "Polygon",
+    "type": "MultiPolygon",
     "coordinates": [
       [
-        [-180, -90],
-        [180, -90],
-        [180, 90],
-        [-180, 90],
-        [-180, -90]
+        [
+          [125.696, -8.5304],
+          [125.696, -8.533],
+          [125.6928, -8.533],
+          [125.6928, -8.5304],
+          [125.696, -8.5304]
+        ]
+      ],
+      [
+        [
+          [10.1342, 59.0049],
+          [10.1338, 59.0049],
+          [10.1338, 59.0043],
+          [10.131, 59.0043],
+          [10.131, 59.0078],
+          [10.1338, 59.0078],
+          [10.1338, 59.0077],
+          [10.1338, 59.0071],
+          [10.1342, 59.0071],
+          [10.1342, 59.0049]
+        ]
+      ],
+      [
+        [
+          [14.9497, 67.2076],
+          [14.9497, 67.2094],
+          [14.9571, 67.2094],
+          [14.9571, 67.2076],
+          [14.9565, 67.2076],
+          [14.9565, 67.2074],
+          [14.9503, 67.2074],
+          [14.9503, 67.2076],
+          [14.9497, 67.2076]
+        ]
+      ],
+      [
+        [
+          [15.0059, 67.2151],
+          [15.0047, 67.2151],
+          [15.0047, 67.2158],
+          [15.0064, 67.2158],
+          [15.0064, 67.2154],
+          [15.011, 67.2154],
+          [15.011, 67.2131],
+          [15.0059, 67.2131],
+          [15.0059, 67.2151]
+        ]
       ]
     ]
   },
-  "bbox": [-180, -90, 180, 90],
+  "bbox": [10.131, -8.533, 125.696, 67.2158],
   "properties": {
     "datetime": "2026-12-14T00:00:00Z",
     "created": "2026-12-14T00:00:00Z",
@@ -33,7 +75,7 @@
     "mlm:name": "seagrass-convnextv2-upernet",
     "mlm:architecture": "UPerNet with ConvNeXt V2-Tiny encoder",
     "mlm:total_parameters": 37084289,
-    "fair:flops": 38620710948,
+    "fair:flops": 154482843792,
     "mlm:tasks": ["semantic-segmentation"],
     "mlm:framework": "PyTorch",
     "mlm:framework_version": "2.15.0",
@@ -42,22 +84,22 @@
     "mlm:accelerator": "amd64",
     "gsd": 0.0184,
     "fair:preview": {
-      "center": [125.6946, -8.5316],
+      "center": [10.132655, 59.007065],
       "zoom": {
-        "recommended": 22,
-        "min": 21,
-        "max": 22
+        "recommended": 23,
+        "min": 22,
+        "max": 23
       },
       "imagery": {
-        "url": "https://api.imagery.hotosm.org/raster/collections/openaerialmap/items/6a029e0cef395bce007be62b/tiles/WebMercatorQuad/{z}/{x}/{y}.tif?assets=visual",
+        "url": "https://api.imagery.hotosm.org/raster/collections/openaerialmap/items/9e206932-66d0-490f-9ec7-4a1eed0b845e/tiles/WebMercatorQuad/{z}/{x}/{y}.png?assets=visual",
         "type": "tms",
-        "name": "OpenAerialMap - Avenida Hera",
-        "attribution": "Konservasaun Flora no Fauna via OpenAerialMap (CC BY 4.0)"
+        "name": "OpenAerialMap - MASSIMAL Larvik Olbergholmen",
+        "attribution": "MASSIMAL project (UiT, NIVA, Nord University) via OpenAerialMap (CC BY 4.0)"
       },
       "place": {
-        "name": "Hera",
-        "country": "Timor-Leste",
-        "country_code": "TL"
+        "name": "Larvik",
+        "country": "Norway",
+        "country_code": "NO"
       }
     },
     "keywords": ["seagrass", "semantic-segmentation", "polygon"],
@@ -88,11 +130,11 @@
       {
         "key": "min_area_m2",
         "name": "Minimum area",
-        "description": "Seagrass polygons smaller than this many square metres are dropped.",
+        "description": "Seagrass polygons smaller than this many square metres are dropped. A polygon is cut at its chip's edges, so at zoom 23 none is larger than one chip, about 22 m²; at 10 m² about 90% of the seagrass area predicted on held-out Hera tiles is kept.",
         "type": "float",
         "default": 0.25,
         "min": 0.0,
-        "max": 100.0
+        "max": 10.0
       },
       {
         "key": "simplify_m",
@@ -101,7 +143,7 @@
         "type": "float",
         "default": 0.06,
         "min": 0.0,
-        "max": 1.0
+        "max": 0.25
       },
       {
         "key": "epochs",
@@ -122,10 +164,10 @@
       {
         "key": "learning_rate",
         "type": "float",
-        "default": 0.0001,
+        "default": 0.00003,
         "min": 1e-6,
-        "max": 0.01,
-        "description": "AdamW learning rate of the decoder."
+        "max": 0.001,
+        "description": "AdamW learning rate of the decoder. The default keeps the fine-tuned model close to the base weights: at 1e-4 it learnt to mark dark water as seagrass."
       },
       {
         "key": "freeze_encoder",
@@ -140,6 +182,14 @@
         "min": 0.05,
         "max": 0.5,
         "description": "Target fraction of chips held out for validation."
+      },
+      {
+        "key": "block_size",
+        "type": "int",
+        "default": 4,
+        "min": 1,
+        "max": 32,
+        "description": "Side of the square blocks of OAM tiles that go whole to train or validation. Larger blocks keep large meadows on one side; smaller ones suit small areas."
       }
     ],
     "mlm:input": [
@@ -275,44 +325,52 @@
       "inference.simplify_m": 0.06,
       "training.epochs": 10,
       "training.batch_size": 8,
-      "training.learning_rate": 0.0001,
+      "training.learning_rate": 0.00003,
       "training.freeze_encoder": true,
-      "training.val_ratio": 0.2
+      "training.val_ratio": 0.2,
+      "training.block_size": 4
     },
     "fair:split_spec": {
-      "strategy": "spatial",
+      "strategy": "spatial-object",
       "default_ratio": 0.2,
       "seed": 42,
       "block_size": 4,
-      "description": "Spatial block split on OAM x-y tile coordinates: chips are grouped into (x // block_size, y // block_size) blocks and whole blocks go to train or validation, so a meadow cut by a chip border stays in one split."
+      "gap": 1,
+      "description": "Object-aware spatial split on OAM x-y tile coordinates: chips are grouped into (x // block_size, y // block_size) blocks, blocks that share a labelled object (one OSM feature, even when the labels cut it per tile) are joined, and whole groups go to train or validation, so no meadow is cut between them. Train chips within gap tiles of a validation chip are left out of both. When the objects join too many blocks, the plain blocks are split and the run records strategy spatial."
     },
     "fair:metrics_spec": [
       {
         "key": "seagrass_iou",
         "name": "Seagrass IoU",
-        "description": "Seagrass pixel IoU on the held-out split (the test split when there is one, otherwise validation) at the confidence threshold: true positive pixels divided by true positive, false positive and false negative pixels summed over all chips, at the model resolution."
+        "description": "Seagrass pixel IoU on the held-out split (the test split when there is one, otherwise validation), on the polygons the model returns at its `confidence_threshold` (after the clean-up), rasterised: true positive pixels divided by true positive, false positive and false negative pixels, summed over all chips at the model resolution."
       },
       {
         "key": "seagrass_f1",
         "name": "Seagrass F1",
-        "description": "Seagrass pixel F1 (harmonic mean of precision and recall) on the held-out split (the test split when there is one, otherwise validation) at the confidence threshold, pixels summed over all chips."
+        "description": "Seagrass pixel F1 (harmonic mean of precision and recall) on the held-out split (the test split when there is one, otherwise validation), on the polygons the model returns at its `confidence_threshold` (after the clean-up), rasterised, pixels summed over all chips."
       },
       {
         "key": "seagrass_precision",
         "name": "Seagrass precision",
-        "description": "Fraction of the pixels predicted as seagrass that are labelled seagrass, on the held-out split (the test split when there is one, otherwise validation)."
+        "description": "Fraction of the pixels predicted as seagrass that are labelled seagrass, on the held-out split (the test split when there is one, otherwise validation), on the polygons the model returns at its `confidence_threshold` (after the clean-up), rasterised."
       },
       {
         "key": "seagrass_recall",
         "name": "Seagrass recall",
-        "description": "Fraction of the labelled seagrass pixels that are predicted as seagrass, on the held-out split (the test split when there is one, otherwise validation)."
+        "description": "Fraction of the labelled seagrass pixels that are predicted as seagrass, on the held-out split (the test split when there is one, otherwise validation), on the polygons the model returns at its `confidence_threshold` (after the clean-up), rasterised."
+      },
+      {
+        "key": "mean_iou",
+        "name": "Mean IoU (seagrass and background)",
+        "description": "Mean of the seagrass and background pixel IoU on the held-out split (the test split when there is one, otherwise validation), on the polygons the model returns at its `confidence_threshold` (after the clean-up), rasterised. Unlike seagrass IoU, it does not reward marking every pixel as seagrass."
       }
     ],
     "fair:metrics": {
-      "seagrass_iou": 0.484,
+      "seagrass_iou": 0.483,
       "seagrass_f1": 0.652,
-      "seagrass_precision": 0.629,
-      "seagrass_recall": 0.678
+      "seagrass_precision": 0.63,
+      "seagrass_recall": 0.675,
+      "mean_iou": 0.374
     },
     "fair:split": { "train_count": 1193, "val_count": 376, "test_count": 409 }
   },
