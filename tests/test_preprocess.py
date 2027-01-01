@@ -4,6 +4,8 @@ import pytest
 from conftest import CHIP_NAME, COARSE_NAME
 from ss_hot.params import MODEL_GSD_M, WINDOW_PX, PreprocessParams
 from ss_hot.preprocess import (
+    EMPTY_MARGIN_PX,
+    empty_mask,
     preprocess_chip,
     preprocess_rgb,
     read_chip,
@@ -63,3 +65,16 @@ def test_a_training_tile_is_one_window_and_keeps_its_georeferencing(write_chip):
 def test_a_chip_without_georeferencing_has_no_crs(write_chip, tmp_path):
     _, transform, crs = read_chip(write_chip(folder=tmp_path / "plain", crs=None))
     assert crs is None and transform.a == 1.0
+
+
+def test_black_pixels_are_marked_empty_and_the_mask_grows_by_the_margin():
+    rgb = np.full((256, 256, 3), 120, dtype=np.uint8)
+    assert empty_mask(rgb, 256, 256) is None  # all image
+    rgb[:, :100] = 3  # the black corner a tile server returns outside the image (JPEG noise kept under EMPTY_MAX)
+    rgb[50, 200] = (0, 0, 200)  # dark in two bands only: still image
+    rgb[150:152, 180:182] = 0  # a black speck (a shadow): still image
+    empty = empty_mask(rgb, 256, 256)
+    assert empty[:, : 100 + EMPTY_MARGIN_PX].all() and not empty[:, 100 + EMPTY_MARGIN_PX :].any()
+    assert empty_mask(rgb, 128, 128, margin_px=0)[:, :50].all()  # scaled with the chip
+    _, meta = preprocess_rgb(rgb, 1.0)
+    assert np.array_equal(meta.empty, empty)

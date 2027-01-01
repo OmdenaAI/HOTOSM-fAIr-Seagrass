@@ -7,7 +7,8 @@
    is upscaled to the model resolution and has 4x the windows per zoom level (z21: 16, z20: 64). Measured with
    onnxruntime on 2 threads (ConvNeXt UPerNet): 1 window 0.3 GB, 4 windows 0.6 GB, 16 windows 1.7 GB peak.
 
-`predict_session` returns each chip's stitched probability and metadata. The rest is the postprocess
+`predict_session` returns each chip's stitched probability (0 where the chip has no imagery, `empty_mask`) and
+metadata. The rest is the postprocess
 (`postprocess.py`, `postprocess_outputs`): decode with the `PostprocessParams` keys, then georeference to EPSG:4326.
 A fAIr pack's `predict` calls both.
 """
@@ -58,7 +59,10 @@ def predict_chip(
         "%s: scale %.3f -> %dx%d px, %d window(s)",
         Path(image_path).name, meta.scale_x, meta.resized_width, meta.resized_height, len(windows),
     )  # fmt: skip
-    return stitch_windows(run_windows(session, windows), meta), meta
+    probability = stitch_windows(run_windows(session, windows), meta)
+    if meta.empty is not None:  # no polygons where the chip has no imagery
+        probability = np.where(meta.empty, np.float32(0), probability)
+    return probability, meta
 
 
 def predict_session(

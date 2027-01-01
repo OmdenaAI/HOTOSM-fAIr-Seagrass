@@ -8,6 +8,10 @@
 The ONNX graph normalises (ImageNet statistics) itself, so this module only scales, pads and cuts. `stitch_windows`
 puts the per-window probabilities back together and crops the padding, giving one `(H', W')` probability per chip;
 `PreprocessMeta` then maps it back to chip pixels and to the map.
+
+Empty imagery: where a tile server has no image (outside an OAM layer's footprint) the chip is black. `empty_mask`
+marks those pixels (all three bands at most `EMPTY_MAX`, in areas at least `EMPTY_MIN_PX` wide) in model pixels, grown by `EMPTY_MARGIN_PX`, and serving sets
+their probability to 0, so polygons stop at the image edge instead of spilling over the black corners of edge tiles.
 """
 
 from dataclasses import dataclass
@@ -19,6 +23,10 @@ from PIL import Image
 
 from .params import WINDOW_PX, PreprocessParams
 from .tiles import chip_scale
+
+EMPTY_MAX = 8  # a pixel this dark in all three bands is no imagery (black, with the noise of a JPEG chip)
+EMPTY_MIN_PX = 5  # chip pixels: a black area must be at least this wide to be a gap in the imagery
+EMPTY_MARGIN_PX = 3  # model pixels (about 5.5 cm) also dropped around it: the image edge and its JPEG ringing
 
 
 @dataclass(frozen=True)
@@ -33,6 +41,7 @@ class PreprocessMeta:
     cols: int
     transform: Any = None  # the chip's affine transform
     crs: Any = None
+    empty: Any = None  # (H', W') bool, True where the chip has no imagery; None when it is all image
 
     @property
     def scale_x(self) -> float:
@@ -75,6 +84,38 @@ def scale_rgb(rgb_hwc: np.ndarray, scale: float) -> np.ndarray:
     return np.clip(resized, 0.0, 1.0)
 
 
+def _spread(mask: np.ndarray, radius: int, grow: bool) -> np.ndarray:
+    """Grow (`grow`) or shrink a bool mask by `radius` pixels with a square window; the chip edge counts as inside, so
+    shrinking keeps an empty area that runs off the chip."""
+    if radius <= 0:
+        return mask
+    h, w = mask.shape
+    padded = np.pad(mask, radius, constant_values=not grow)
+    out = np.zeros_like(mask) if grow else np.ones_like(mask)
+    for dy in range(2 * radius + 1):
+        for dx in range(2 * radius + 1):
+            if grow:
+                out |= padded[dy : dy + h, dx : dx + w]
+            else:
+                out &= padded[dy : dy + h, dx : dx + w]
+    return out
+
+
+def empty_mask(rgb_hwc: np.ndarray, height: int, width: int, margin_px: int = EMPTY_MARGIN_PX) -> np.ndarray | None:
+    """Pixels without imagery as a `(height, width)` bool mask in model pixels; None when the chip has none.
+
+    A pixel is empty when all its bands are at most `EMPTY_MAX`. Dark specks smaller than `EMPTY_MIN_PX` across (a
+    shadow, a dark stone) are image, not a gap, so the mask is opened first; it is then grown by `margin_px`.
+    """
+    dark = (rgb_hwc <= EMPTY_MAX).all(axis=2)
+    empty = _spread(_spread(dark, EMPTY_MIN_PX // 2, grow=False), EMPTY_MIN_PX // 2, grow=True)
+    if not empty.any():
+        return None
+    if empty.shape != (height, width):
+        empty = np.asarray(Image.fromarray(empty).resize((width, height), Image.Resampling.NEAREST))
+    return _spread(empty, margin_px, grow=True)
+
+
 def window_grid(height: int, width: int, window: int = WINDOW_PX) -> tuple[int, int]:
     """Rows and columns of `window`-sized windows that cover a `height` x `width` image."""
     return max(1, -(-height // window)), max(1, -(-width // window))
@@ -112,6 +153,7 @@ def preprocess_rgb(
     meta = PreprocessMeta(
         width=rgb_hwc.shape[1], height=rgb_hwc.shape[0], resized_width=image.shape[2],
         resized_height=image.shape[1], rows=rows, cols=cols, transform=transform, crs=crs,
+        empty=empty_mask(rgb_hwc, image.shape[1], image.shape[2]),
     )  # fmt: skip
     return windows, meta
 

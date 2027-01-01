@@ -62,6 +62,20 @@ def test_predict_then_postprocess_is_one_feature_collection(write_chip, tmp_path
     assert empty == {"type": "FeatureCollection", "features": []}
 
 
+def test_no_polygons_where_the_chip_has_no_imagery(write_chip, tmp_path):
+    import rasterio
+
+    folder = tmp_path / "chips"
+    path = write_chip(name=CHIP_NAME, folder=folder)
+    with rasterio.open(path, "r+") as chip:  # the left part outside the OAM image: black
+        data = chip.read()
+        data[:, :, :150] = 0
+        chip.write(data)
+    ((_, probability, _),) = predict_session(FakeSession(0.9), folder, None)
+    # FakeSession plants 0.9 in rows and columns 100-199; the black part and a 3 px margin are cut out of it
+    assert (probability[:, :153] == 0).all() and (probability[100:200, 153:200] == np.float32(0.9)).all()
+
+
 def test_an_empty_folder_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         list_images(tmp_path)
